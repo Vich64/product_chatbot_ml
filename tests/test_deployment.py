@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
+import json
+import logging
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from catalogsearch import config
 from catalogsearch.data_collection.label_queries import load_intent_dataset
-from catalogsearch.deployment.api import app
+from catalogsearch.deployment import api as api_mod
+from catalogsearch.deployment.api import INTERNAL_SERVER_ERROR_DETAIL, app, create_app
 from catalogsearch.deployment.predict import IntentClassifierService
 from catalogsearch.deployment.rag import GroundedFallbackClient, check_grounding, generate_answer
 from catalogsearch.deployment.retrieval import ProductRetriever
@@ -230,3 +235,248 @@ def test_fastapi_endpoints(monkeypatch, tmp_path: Path):
         openapi_resp = client.get("/openapi.json")
         assert openapi_resp.status_code == 200
         assert "/api/v1/query" in openapi_resp.json()["paths"]
+        assert "/api/v1/chat/stream" in openapi_resp.json()["paths"]
+
+
+def _parse_sse_events(body: str) -> list[tuple[str, dict]]:
+    events: list[tuple[str, dict]] = []
+    for block in body.strip().split("\n\n"):
+        if not block.strip():
+            continue
+        event_name = "message"
+        data_lines: list[str] = []
+        for line in block.splitlines():
+            if line.startswith("event:"):
+                event_name = line.split(":", 1)[1].strip()
+            elif line.startswith("data:"):
+                data_lines.append(line.split(":", 1)[1].strip())
+        if data_lines:
+            events.append((event_name, json.loads("\n".join(data_lines))))
+    return events
+
+
+def _iter_api_routes(routes):
+    for route in routes:
+        if hasattr(route, "original_router"):
+            yield from _iter_api_routes(route.original_router.routes)
+        elif hasattr(route, "routes"):
+            yield from _iter_api_routes(route.routes)
+        else:
+            yield route
+
+
+def test_api_sync_handlers_and_catalog_cache_o1(monkeypatch):
+    test_app = create_app()
+    route_by_path_method = {}
+    for route in _iter_api_routes(test_app.routes):
+        path = getattr(route, "path", "")
+        methods = getattr(route, "methods", None) or ()
+        endpoint = getattr(route, "endpoint", None)
+        for method in methods:
+            route_by_path_method[(path, method)] = endpoint
+
+    # Blocking CPU/pandas/file routes must be sync `def` so FastAPI runs them in its threadpool
+    sync_routes = [
+        ("/api/v1/health", "GET"),
+        ("/api/v1/classify", "POST"),
+        ("/api/v1/search", "POST"),
+        ("/api/v1/products", "GET"),
+        ("/api/v1/products/{product_id:path}", "GET"),
+        ("/api/v1/categories", "GET"),
+        ("/api/v1/model/info", "GET"),
+        ("/api/v1/analytics", "GET"),
+        ("/api/v1/feedback", "POST"),
+    ]
+    for key in sync_routes:
+        endpoint = route_by_path_method[key]
+        assert endpoint is not None
+        assert not inspect.iscoroutinefunction(endpoint), f"{key} should be sync def"
+
+    # Async routes stay async def
+    for key in (("/api/v1/query", "POST"), ("/api/v1/chat", "POST"), ("/api/v1/chat/stream", "POST")):
+        assert inspect.iscoroutinefunction(route_by_path_method[key])
+
+    with TestClient(test_app) as client:
+        # Warm cache has already sanitized all products once during startup lifespan
+        first_list = client.get("/api/v1/products?page=1&page_size=1").json()
+        sample_id = first_list["items"][0]["product_id"]
+
+        sanitize_calls = 0
+        orig_sanitize = api_mod._sanitize_product
+
+        def _counting_sanitize(prod):
+            nonlocal sanitize_calls
+            sanitize_calls += 1
+            return orig_sanitize(prod)
+
+        monkeypatch.setattr(api_mod, "_sanitize_product", _counting_sanitize)
+
+        # Repeated calls to /health, /categories, /products/{id}, /products must not re-copy/sanitize all products
+        assert client.get("/api/v1/health").status_code == 200
+        assert client.get("/api/v1/categories").status_code == 200
+        assert client.get(f"/api/v1/products/{sample_id}").status_code == 200
+        assert client.get("/api/v1/products?page=1&page_size=5").status_code == 200
+        assert sanitize_calls == 0
+
+        missing = client.get("/api/v1/products/nonexistent:999999")
+        assert missing.status_code == 404
+
+
+def test_api_admin_auth_and_rate_limiting(monkeypatch, tmp_path: Path):
+    temp_csv = tmp_path / "intent_queries.csv"
+    temp_csv.write_text("query,label\n\"iphone 15\",search\n", encoding="utf-8")
+    from catalogsearch.data_collection import label_queries as lq
+
+    monkeypatch.setattr(
+        api_mod,
+        "add_labeled_query",
+        lambda q, lbl: lq.add_labeled_query(q, lbl, path=temp_csv),
+    )
+    monkeypatch.setattr(config, "ADMIN_API_KEY", "test-secret-admin-key")
+    monkeypatch.setattr(config, "RATE_LIMIT_REQUESTS", 3)
+    monkeypatch.setattr(config, "RATE_LIMIT_WINDOW_SECONDS", 60)
+
+    test_app = create_app()
+    with TestClient(test_app) as client:
+        # Missing key -> 401 on /api/v1/analytics, compat /analytics, and /api/v1/feedback
+        assert client.get("/api/v1/analytics").status_code == 401
+        assert client.get("/analytics").status_code == 401
+        assert client.post("/api/v1/feedback", json={"query": "iphone 16", "label": "search"}).status_code == 401
+
+        # Wrong key -> 403
+        assert client.get("/api/v1/analytics", headers={"X-API-Key": "wrong-key"}).status_code == 403
+        assert (
+            client.post(
+                "/api/v1/feedback",
+                json={"query": "iphone 16", "label": "search"},
+                headers={"Authorization": "Bearer wrong-key"},
+            ).status_code
+            == 403
+        )
+
+        # Valid X-API-Key & Bearer token succeed up to rate limit (3 requests)
+        ok_headers = {"X-API-Key": "test-secret-admin-key", "X-Forwarded-For": "203.0.113.10"}
+        for _ in range(3):
+            resp = client.get("/api/v1/analytics", headers=ok_headers)
+            assert resp.status_code == 200
+
+        # 4th request from same IP -> 429 Too Many Requests with Retry-After
+        throttled = client.get("/api/v1/analytics", headers=ok_headers)
+        assert throttled.status_code == 429
+        assert int(throttled.headers["retry-after"]) >= 1
+
+        # Different client IP is unaffected
+        other_ip = client.get(
+            "/api/v1/analytics",
+            headers={"Authorization": "Bearer test-secret-admin-key", "X-Forwarded-For": "203.0.113.20"},
+        )
+        assert other_ip.status_code == 200
+
+        # Valid feedback with Bearer token succeeds
+        fb_ok = client.post(
+            "/api/v1/feedback",
+            json={"query": "best laptop under 800", "label": "info"},
+            headers={"Authorization": "Bearer test-secret-admin-key", "X-Forwarded-For": "203.0.113.30"},
+        )
+        assert fb_ok.status_code == 200
+        assert fb_ok.json()["saved"] is True
+        assert fb_ok.json()["storage"] == "csv"
+
+
+def test_api_500_hides_internal_exceptions(monkeypatch, caplog):
+    async def _boom_route(**_kwargs):
+        raise RuntimeError("SENSITIVE_POSTGRES_DSN_LEAK")
+
+    def _boom_classify(_query: str):
+        raise RuntimeError("SENSITIVE_MODEL_PATH_LEAK")
+
+    monkeypatch.setattr(api_mod, "route_query", _boom_route)
+    monkeypatch.setattr(api_mod, "classify_intent", _boom_classify)
+
+    test_app = create_app()
+    with caplog.at_level(logging.ERROR, logger="catalogsearch.deployment.api"):
+        with TestClient(test_app, raise_server_exceptions=False) as client:
+            q_resp = client.post("/api/v1/query", json={"query": "sony wh-1000xm5"})
+            assert q_resp.status_code == 500
+            assert q_resp.json()["detail"] == INTERNAL_SERVER_ERROR_DETAIL
+            assert "SENSITIVE_POSTGRES_DSN_LEAK" not in q_resp.text
+
+            c_resp = client.post("/api/v1/classify", json={"query": "sony wh-1000xm5"})
+            assert c_resp.status_code == 500
+            assert c_resp.json()["detail"] == INTERNAL_SERVER_ERROR_DETAIL
+            assert "SENSITIVE_MODEL_PATH_LEAK" not in c_resp.text
+
+    assert any("SENSITIVE_POSTGRES_DSN_LEAK" in rec.exc_text or "Unhandled error" in rec.message for rec in caplog.records if rec.exc_text or rec.message)
+
+
+def test_api_chat_stream_sse_fallback_and_member3_hook(monkeypatch):
+    from catalogsearch.deployment import rag as rag_mod
+
+    test_app = create_app()
+    with TestClient(test_app) as client:
+        # 1. Default adapter (using generate_answer when generate_answer_stream is not yet merged)
+        async def _fake_generate_answer(query: str, history=None, top_k: int = 5):
+            return {
+                "answer": "Consider Sony WH-1000XM5 for ANC.",
+                "retrieved_products": [
+                    {
+                        "product_id": "p_sony",
+                        "title": "Sony WH-1000XM5",
+                        "brand": "Sony",
+                        "category": "headphones",
+                        "price": 279.0,
+                        "rating": 4.8,
+                        "source": "test",
+                        "description": "ANC headphones",
+                        "specs": {},
+                        "image_url": "",
+                        "source_url": "",
+                    }
+                ],
+                "grounded": True,
+            }
+
+        monkeypatch.setattr(api_mod, "generate_answer", _fake_generate_answer)
+        resp = client.post(
+            "/api/v1/chat/stream",
+            json={"query": "best anc headphones?", "top_k": 2},
+        )
+        assert resp.status_code == 200
+        assert "text/event-stream" in resp.headers["content-type"]
+        assert resp.headers.get("cache-control") == "no-cache"
+        events = _parse_sse_events(resp.text)
+        event_names = [name for name, _ in events]
+        assert event_names[0] == "sources"
+        assert "token" in event_names
+        assert event_names[-1] == "done"
+        reconstructed = "".join(data["token"] for name, data in events if name == "token").strip()
+        assert reconstructed == "Consider Sony WH-1000XM5 for ANC."
+        assert events[-1][1]["grounded"] is True
+
+        # 2. Member 3 streaming generator hook (`rag.generate_answer_stream`)
+        async def _member3_stream(query: str, history=None, top_k: int = 5):
+            yield {"event": "sources", "data": {"retrieved_products": []}}
+            yield "Hello "
+            yield "from Member 3!"
+            yield {"event": "done", "data": {"grounded": True, "used_fallback": False}}
+
+        monkeypatch.setattr(rag_mod, "generate_answer_stream", _member3_stream, raising=False)
+        resp2 = client.post("/api/v1/chat/stream", json={"query": "hello?", "top_k": 2})
+        assert resp2.status_code == 200
+        events2 = _parse_sse_events(resp2.text)
+        tokens2 = "".join(data["token"] for name, data in events2 if name == "token")
+        assert tokens2 == "Hello from Member 3!"
+        assert events2[-1] == ("done", {"grounded": True, "used_fallback": False})
+
+        # 3. Error inside stream emits generic SSE error event without leaking internals
+        async def _broken_stream(query: str, history=None, top_k: int = 5):
+            if False:
+                yield ""
+            raise RuntimeError("SECRET_LLM_API_KEY_12345")
+
+        monkeypatch.setattr(rag_mod, "generate_answer_stream", _broken_stream, raising=False)
+        resp3 = client.post("/api/v1/chat/stream", json={"query": "trigger error"})
+        assert resp3.status_code == 200
+        assert "SECRET_LLM_API_KEY_12345" not in resp3.text
+        events3 = _parse_sse_events(resp3.text)
+        assert events3[-1] == ("error", {"detail": INTERNAL_SERVER_ERROR_DETAIL})

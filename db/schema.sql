@@ -1,5 +1,5 @@
 -- CatalogSearch PostgreSQL schema
--- Matches the 12-field product schema from context.md plus query monitoring logs.
+-- Matches the 12-field product schema plus query monitoring logs and active-learning feedback labels.
 
 CREATE TABLE IF NOT EXISTS products (
     product_id   TEXT PRIMARY KEY,
@@ -36,3 +36,16 @@ CREATE TABLE IF NOT EXISTS query_logs (
 
 CREATE INDEX IF NOT EXISTS idx_query_logs_created_at ON query_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_query_logs_intent ON query_logs(intent);
+CREATE INDEX IF NOT EXISTS idx_query_logs_session_id ON query_logs(session_id);
+
+CREATE TABLE IF NOT EXISTS feedback_labels (
+    id         BIGSERIAL PRIMARY KEY,
+    query      TEXT NOT NULL UNIQUE,
+    label      TEXT NOT NULL CHECK (label IN ('search', 'info')),
+    source     TEXT NOT NULL DEFAULT 'api_feedback',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_feedback_labels_label ON feedback_labels(label);
+CREATE INDEX IF NOT EXISTS idx_feedback_labels_updated_at ON feedback_labels(updated_at);

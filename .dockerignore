@@ -9,6 +9,7 @@ notebooks
 tests
 docs
 logs
+ilectronic/
 data/raw
 data/processed/products_clean.csv
 data/processed/products_clean.jsonl

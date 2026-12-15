@@ -51,9 +51,12 @@ OLLAMA_HOST: str = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "llama3.2")
 LLM_TIMEOUT_SECONDS: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "15.0"))
 
-# Backend API / CORS settings (for separate frontend repo)
+# Backend API, CORS, security & rate-limit settings
 API_HOST: str = os.getenv("API_HOST", "0.0.0.0")
 API_PORT: int = int(os.getenv("API_PORT", "8000"))
+ADMIN_API_KEY: str = os.getenv("ADMIN_API_KEY", "")
+RATE_LIMIT_REQUESTS: int = int(os.getenv("RATE_LIMIT_REQUESTS", "60"))
+RATE_LIMIT_WINDOW_SECONDS: int = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
 _RAW_CORS_ORIGINS: str = os.getenv(
     "CORS_ORIGINS",
     "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173",
@@ -192,6 +195,11 @@ DRIFT_INTENT_SHIFT_THRESHOLD: float = 0.15
 DRIFT_CONFIDENCE_DROP_THRESHOLD: float = 0.10
 DRIFT_LOW_CONFIDENCE_RATE_THRESHOLD: float = 0.25
 MIN_LOGS_FOR_DRIFT: int = 10
+DRIFT_WINDOW_DAYS: int = int(os.getenv("DRIFT_WINDOW_DAYS", "7"))
+DRIFT_WINDOW_MAX_QUERIES: int = int(os.getenv("DRIFT_WINDOW_MAX_QUERIES", "200"))
+DRIFT_EXCLUDED_SESSION_PREFIXES: tuple[str, ...] = ("demo-session-",)
+DRIFT_STATISTICAL_ALPHA: float = float(os.getenv("DRIFT_STATISTICAL_ALPHA", "0.05"))
+DRIFT_PSI_THRESHOLD: float = float(os.getenv("DRIFT_PSI_THRESHOLD", "0.20"))
 
 
 def ensure_directories() -> None:
