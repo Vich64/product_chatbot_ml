@@ -37,6 +37,7 @@ LATEST_MODEL_POINTER: Path = MODELS_DIR / "latest.json"
 
 LOGS_DIR: Path = ROOT_DIR / "logs"
 QUERY_LOG_PATH: Path = LOGS_DIR / "query_logs.jsonl"
+LOCAL_AUTH_DB_PATH: Path = LOGS_DIR / "catalogsearch_auth.db"
 EVALUATION_REPORT_PATH: Path = PROCESSED_DATA_DIR / "evaluation_report.json"
 
 # ---------------------------------------------------------------------------
@@ -51,10 +52,16 @@ OLLAMA_HOST: str = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "llama3.2")
 LLM_TIMEOUT_SECONDS: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "15.0"))
 
-# Backend API, CORS, security & rate-limit settings
+# Backend API, CORS, security, JWT auth & rate-limit settings
 API_HOST: str = os.getenv("API_HOST", "0.0.0.0")
 API_PORT: int = int(os.getenv("API_PORT", "8000"))
 ADMIN_API_KEY: str = os.getenv("ADMIN_API_KEY", "")
+JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "")
+ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+REFRESH_TOKEN_EXPIRE_DAYS: int = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
+AUTH_RATE_LIMIT_REQUESTS: int = int(os.getenv("AUTH_RATE_LIMIT_REQUESTS", "15"))
+AUTH_RATE_LIMIT_WINDOW_SECONDS: int = int(os.getenv("AUTH_RATE_LIMIT_WINDOW_SECONDS", "60"))
+CHAT_HISTORY_CONTEXT_TURNS: int = int(os.getenv("CHAT_HISTORY_CONTEXT_TURNS", "10"))
 RATE_LIMIT_REQUESTS: int = int(os.getenv("RATE_LIMIT_REQUESTS", "60"))
 RATE_LIMIT_WINDOW_SECONDS: int = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
 _RAW_CORS_ORIGINS: str = os.getenv(

@@ -1,101 +1,102 @@
 query,label
-"iPhone 15 Pro Max",search
-"which laptop is best for programming?",info
-"sony wh-1000xm5",search
-"do noise cancelling headphones damage hearing?",info
-"samsung galaxy s24 ultra 256gb",search
-"how many mAh do I need in a power bank for travel?",info
-"anker 20000mah power bank",search
-"is it safe to charge my phone overnight?",info
-"macbook air m3 13 inch",search
-"what is the difference between oled and lcd screens?",info
-"usb-c 65w gan charger",search
-"should I buy a gaming laptop or a desktop pc?",info
-"dell xps 15 laptop",search
-"can I bring a power bank on a plane?",info
-"bose quietcomfort ultra earbuds",search
-"how long do laptop batteries last",info
-"gaming pc rtx 4070",search
-"best wireless earbuds for running under $100",info
-"google pixel 8 pro 128gb",search
-"why does my phone charge slowly with some chargers?",info
-"apple iphone 15 128gb unlocked",search
-"asus rog strix gaming laptop",search
-"lenovo thinkpad x1 carbon gen 11",search
-"apple airpods pro 2nd generation",search
-"samsung 45w usb-c super fast charger",search
-"anker 737 power bank 24000mah",search
-"hp spectre x360 14 inch 16gb ram",search
-"jbl tune 720bt wireless headphones",search
-"msi stealth 16 rtx 4060 laptop",search
-"xiaomi redmi note 13 pro 5g",search
-"ugreen nexode 100w gan charger",search
-"apple macbook pro 14 m3 pro 512gb",search
-"acer predator helios 300 15.6 inch",search
-"dell alienware m16 r2 rtx 4060",search
-"sony wh-1000xm4 wireless anc headphones",search
-"remax 20000mah 65w power bank",search
-"baseus 65w 3-port gan wall charger",search
-"oneplus 12 16gb 512gb black",search
-"asus zenbook 14 oled core ultra 7",search
-"logitech g pro x wireless headset",search
-"apple iphone 14 pro 512gb",search
-"samsung galaxy buds2 pro graphite",search
-"microsoft surface laptop 5 13.5",search
-"intel core i7 gaming desktop 32gb ram",search
-"sennheiser momentum 4 wireless headphones",search
-"usb c to lightning fast charging cable 2m",search
-"10000mah magsafe wireless power bank",search
-"lg gram 17 lightweight laptop",search
-"razer blade 15 gaming notebook",search
-"huawei matebook d16 i5 16gb",search
-"beats studio pro noise cancelling headphones",search
-"anker nano ii 65w usb-c adapter",search
-"hp pavilion 15 touchscreen core i5",search
-"google pixel 9 256gb obsidian",search
-"mini pc ryzen 7 32gb 1tb ssd",search
-"belkin 3-in-1 magnetic wireless charger",search
-"sony wf-1000xm5 noise cancelling earbuds",search
-"lenovo legion 5 pro ryzen 7 rtx 4060",search
-"140w pd 3.1 gan desktop charger 5 ports",search
-"nothing phone 2 256gb white",search
-"what is the difference between gan and silicon chargers?",info
-"how much ram do I need for video editing on a laptop?",info
-"is 20000mah power bank allowed on international flights?",info
-"which phone has the best camera under $800?",info
-"are open back headphones good for office work?",info
-"how does active noise cancellation work in headphones?",info
-"should I get 128gb or 256gb storage on an iphone?",info
-"can a 65w usb-c charger power a macbook pro?",info
-"what laptop specs are recommended for machine learning?",info
-"does fast charging degrade smartphone battery health?",info
-"macbook air vs dell xps for computer science students",info
-"how to choose a power bank that can charge a laptop",info
-"what is usb power delivery and why does it matter?",info
-"which wireless headphones are most comfortable for long flights?",info
-"is a mini pc powerful enough for daily coding and browsing?",info
-"oled vs ips display for reading and programming",info
-"how many times can a 20000mah power bank charge an iphone?",info
-"why do gaming laptops get so hot under load?",info
-"are refurbished iphones reliable to buy?",info
-"what wattage charger do I need for fast charging samsung phones?",info
-"best budget laptops for college students under $600",info
-"over ear vs in ear headphones for noise isolation",info
-"can I use a higher wattage charger safely with my phone?",info
-"how long does a gaming pc stay relevant before upgrading?",info
-"what does mah mean on a portable charger?",info
-"should I wait for the next iphone or buy now?",info
-"is 16gb ram enough for software development in 2026?",info
-"which headphones have the best microphone for calls?",info
-"why is my bluetooth headset lagging while watching videos?",info
-"recommend a lightweight laptop with long battery life",info
-"compare sony wh-1000xm5 and bose quietcomfort headphones",info
-"what is the best power bank for camping and travel?",info
-"do wireless chargers waste more electricity than wired ones?",info
-"how to check if a usb-c cable supports 100w charging",info
-"best noise cancelling headphones for studying",info
-"is apple silicon better than intel for battery life?",info
-"can bluetooth earbuds connect to two devices at once?",info
-"what should I look for when buying a gaming laptop?",info
-"difference between usb-c pd and quick charge 3.0",info
-"are expensive gan chargers worth the extra money?",info
+iPhone 15 Pro Max,search
+which laptop is best for programming?,info
+sony wh-1000xm5,search
+do noise cancelling headphones damage hearing?,info
+samsung galaxy s24 ultra 256gb,search
+how many mAh do I need in a power bank for travel?,info
+anker 20000mah power bank,search
+is it safe to charge my phone overnight?,info
+macbook air m3 13 inch,search
+what is the difference between oled and lcd screens?,info
+usb-c 65w gan charger,search
+should I buy a gaming laptop or a desktop pc?,info
+dell xps 15 laptop,search
+can I bring a power bank on a plane?,info
+bose quietcomfort ultra earbuds,search
+how long do laptop batteries last,info
+gaming pc rtx 4070,search
+best wireless earbuds for running under $100,info
+google pixel 8 pro 128gb,search
+why does my phone charge slowly with some chargers?,info
+apple iphone 15 128gb unlocked,search
+asus rog strix gaming laptop,search
+lenovo thinkpad x1 carbon gen 11,search
+apple airpods pro 2nd generation,search
+samsung 45w usb-c super fast charger,search
+anker 737 power bank 24000mah,search
+hp spectre x360 14 inch 16gb ram,search
+jbl tune 720bt wireless headphones,search
+msi stealth 16 rtx 4060 laptop,search
+xiaomi redmi note 13 pro 5g,search
+ugreen nexode 100w gan charger,search
+apple macbook pro 14 m3 pro 512gb,search
+acer predator helios 300 15.6 inch,search
+dell alienware m16 r2 rtx 4060,search
+sony wh-1000xm4 wireless anc headphones,search
+remax 20000mah 65w power bank,search
+baseus 65w 3-port gan wall charger,search
+oneplus 12 16gb 512gb black,search
+asus zenbook 14 oled core ultra 7,search
+logitech g pro x wireless headset,search
+apple iphone 14 pro 512gb,search
+samsung galaxy buds2 pro graphite,search
+microsoft surface laptop 5 13.5,search
+intel core i7 gaming desktop 32gb ram,search
+sennheiser momentum 4 wireless headphones,search
+usb c to lightning fast charging cable 2m,search
+10000mah magsafe wireless power bank,search
+lg gram 17 lightweight laptop,search
+razer blade 15 gaming notebook,search
+huawei matebook d16 i5 16gb,search
+beats studio pro noise cancelling headphones,search
+anker nano ii 65w usb-c adapter,search
+hp pavilion 15 touchscreen core i5,search
+google pixel 9 256gb obsidian,search
+mini pc ryzen 7 32gb 1tb ssd,search
+belkin 3-in-1 magnetic wireless charger,search
+sony wf-1000xm5 noise cancelling earbuds,search
+lenovo legion 5 pro ryzen 7 rtx 4060,search
+140w pd 3.1 gan desktop charger 5 ports,search
+nothing phone 2 256gb white,search
+what is the difference between gan and silicon chargers?,info
+how much ram do I need for video editing on a laptop?,info
+is 20000mah power bank allowed on international flights?,info
+which phone has the best camera under $800?,info
+are open back headphones good for office work?,info
+how does active noise cancellation work in headphones?,info
+should I get 128gb or 256gb storage on an iphone?,info
+can a 65w usb-c charger power a macbook pro?,info
+what laptop specs are recommended for machine learning?,info
+does fast charging degrade smartphone battery health?,info
+macbook air vs dell xps for computer science students,info
+how to choose a power bank that can charge a laptop,info
+what is usb power delivery and why does it matter?,info
+which wireless headphones are most comfortable for long flights?,info
+is a mini pc powerful enough for daily coding and browsing?,info
+oled vs ips display for reading and programming,info
+how many times can a 20000mah power bank charge an iphone?,info
+why do gaming laptops get so hot under load?,info
+are refurbished iphones reliable to buy?,info
+what wattage charger do I need for fast charging samsung phones?,info
+best budget laptops for college students under $600,info
+over ear vs in ear headphones for noise isolation,info
+can I use a higher wattage charger safely with my phone?,info
+how long does a gaming pc stay relevant before upgrading?,info
+what does mah mean on a portable charger?,info
+should I wait for the next iphone or buy now?,info
+is 16gb ram enough for software development in 2026?,info
+which headphones have the best microphone for calls?,info
+why is my bluetooth headset lagging while watching videos?,info
+recommend a lightweight laptop with long battery life,info
+compare sony wh-1000xm5 and bose quietcomfort headphones,info
+what is the best power bank for camping and travel?,info
+do wireless chargers waste more electricity than wired ones?,info
+how to check if a usb-c cable supports 100w charging,info
+best noise cancelling headphones for studying,info
+is apple silicon better than intel for battery life?,info
+can bluetooth earbuds connect to two devices at once?,info
+what should I look for when buying a gaming laptop?,info
+difference between usb-c pd and quick charge 3.0,info
+are expensive gan chargers worth the extra money?,info
+samsung smartphone,info

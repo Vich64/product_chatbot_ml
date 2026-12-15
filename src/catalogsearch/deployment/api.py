@@ -7,22 +7,37 @@ import asyncio
 from collections import Counter, deque
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import json
 import logging
 import math
 import re
-import secrets
 import threading
 import time
-from typing import Any, AsyncIterator, Literal
+from typing import Any, AsyncIterator, Callable, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from catalogsearch import __version__, config
 from catalogsearch.data_collection.label_queries import add_labeled_query
+from catalogsearch.deployment.auth import (
+    AuthTokenError,
+    create_access_token,
+    create_refresh_token,
+    decode_token,
+    dummy_verify_password,
+    get_current_user,
+    get_optional_current_user,
+    hash_password,
+    hash_token,
+    normalize_and_validate_email,
+    public_user_dict,
+    require_admin_access,
+    verify_password,
+)
 from catalogsearch.deployment.predict import classify_intent, get_classifier_service
 from catalogsearch.deployment import rag as rag_mod
 from catalogsearch.deployment.rag import generate_answer
@@ -35,6 +50,12 @@ from catalogsearch.monitoring.query_logger import (
     load_query_logs,
     save_feedback_label,
     summarize_query_logs,
+)
+from catalogsearch.monitoring.user_store import (
+    ConversationNotFoundError,
+    DuplicateEmailError,
+    auto_title_from_query,
+    get_user_store,
 )
 
 logger = logging.getLogger(__name__)
@@ -97,12 +118,17 @@ class QueryRequest(BaseModel):
     category: str | None = Field(default=None, description="Optional canonical category filter.")
     max_price: float | None = Field(default=None, gt=0, description="Optional maximum price in USD.")
     history: list[ChatTurn] | None = Field(default=None, description="Optional chat history for RAG.")
+    conversation_id: str | None = Field(
+        default=None,
+        description="Optional saved conversation ID to continue when routed to RAG (requires auth).",
+    )
 
 
 class ChatResponse(BaseModel):
     answer: str
     retrieved_products: list[ProductItem]
     grounded: bool
+    conversation_id: str | None = None
 
 
 class QueryResponse(BaseModel):
@@ -112,6 +138,7 @@ class QueryResponse(BaseModel):
     route: Literal["retrieval", "rag"]
     latency_ms: float
     result: list[ProductItem] | ChatResponse
+    conversation_id: str | None = None
 
 
 class SearchRequest(BaseModel):
@@ -135,6 +162,10 @@ class ChatRequest(BaseModel):
     query: str = Field(..., min_length=1)
     history: list[ChatTurn] | None = Field(default=None)
     top_k: int = Field(default=config.RAG_TOP_K, ge=1, le=20)
+    conversation_id: str | None = Field(
+        default=None,
+        description="Optional saved conversation ID to continue (requires auth).",
+    )
 
 
 class ProductListResponse(BaseModel):
@@ -175,6 +206,118 @@ class FeedbackResponse(BaseModel):
     label: Literal["search", "info"]
     dataset_size: int
     storage: Literal["postgres", "csv"] = "csv"
+
+
+# --- Auth, Conversation & Search History Schemas ---
+class SignupRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=8, max_length=128)
+    display_name: str = Field(default="", max_length=100)
+
+    @field_validator("email")
+    @classmethod
+    def _validate_email(cls, value: str) -> str:
+        return normalize_and_validate_email(value)
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def _validate_email(cls, value: str) -> str:
+        return normalize_and_validate_email(value)
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=1)
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str | None = None
+    all_sessions: bool = False
+
+
+class UserPublic(BaseModel):
+    id: str
+    email: str
+    display_name: str = ""
+    role: Literal["user", "admin"] = "user"
+    created_at: str
+
+
+class AuthResponse(BaseModel):
+    user: UserPublic
+    access_token: str
+    refresh_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+
+
+class ConversationCreateRequest(BaseModel):
+    title: str | None = Field(default=None, max_length=120)
+
+
+class ConversationRenameRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=120)
+
+
+class ConversationSummary(BaseModel):
+    id: str
+    title: str
+    message_count: int = 0
+    last_message_preview: str = ""
+    created_at: str
+    updated_at: str
+
+
+class ConversationListResponse(BaseModel):
+    total: int
+    items: list[ConversationSummary]
+
+
+class ChatMessageItem(BaseModel):
+    id: int
+    role: Literal["user", "assistant"]
+    content: str
+    retrieved_products: list[ProductItem] = Field(default_factory=list)
+    grounded: bool | None = None
+    created_at: str
+
+
+class ConversationDetail(BaseModel):
+    id: str
+    title: str
+    created_at: str
+    updated_at: str
+    messages: list[ChatMessageItem]
+
+
+class SearchHistoryItem(BaseModel):
+    id: int
+    query: str
+    intent: str | None = None
+    route: str | None = None
+    method: str | None = None
+    category: str | None = None
+    max_price: float | None = None
+    result_count: int = 0
+    conversation_id: str | None = None
+    created_at: str
+
+
+class SearchHistoryListResponse(BaseModel):
+    total: int
+    items: list[SearchHistoryItem]
+
+
+class LatestSearchResponse(BaseModel):
+    search: SearchHistoryItem | None = None
+
+
+class ClearHistoryResponse(BaseModel):
+    deleted: int
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +415,7 @@ def invalidate_catalog_cache() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Security: Optional ADMIN_API_KEY Auth & Sliding-Window Rate Limiting
+# Security: Sliding-Window Rate Limiting & Auth Helpers
 # ---------------------------------------------------------------------------
 class InMemoryRateLimiter:
     """Thread-safe in-memory sliding-window rate limiter keyed by (bucket, client_ip)."""
@@ -337,39 +480,20 @@ def _get_client_ip(request: Request) -> str:
     return "unknown"
 
 
-def require_admin_api_key(
-    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
-    authorization: str | None = Header(default=None, alias="Authorization"),
-) -> None:
-    """Enforce optional `ADMIN_API_KEY` header check on admin/monitoring endpoints."""
-    expected = (config.ADMIN_API_KEY or "").strip()
-    if not expected:
-        return
-
-    provided: str | None = None
-    if x_api_key is not None and x_api_key.strip():
-        provided = x_api_key.strip()
-    elif authorization and authorization.lower().startswith("bearer "):
-        token = authorization[7:].strip()
-        if token:
-            provided = token
-
-    if provided is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required. Supply a valid X-API-Key header.",
-        )
-    if not secrets.compare_digest(provided, expected):
-        raise HTTPException(
-            status_code=403,
-            detail="Invalid API key.",
-        )
-
-
-def _make_rate_limit_dependency(bucket: str):
+def _make_rate_limit_dependency(
+    bucket: str,
+    *,
+    max_requests_fn: Callable[[], int] | None = None,
+    window_seconds_fn: Callable[[], int] | None = None,
+):
     def _enforce_rate_limit(request: Request) -> None:
         limiter: InMemoryRateLimiter = request.app.state.rate_limiter
-        allowed, retry_after = limiter.check(bucket, _get_client_ip(request))
+        allowed, retry_after = limiter.check(
+            bucket,
+            _get_client_ip(request),
+            max_requests=max_requests_fn() if max_requests_fn is not None else None,
+            window_seconds=window_seconds_fn() if window_seconds_fn is not None else None,
+        )
         if not allowed:
             raise HTTPException(
                 status_code=429,
@@ -380,6 +504,72 @@ def _make_rate_limit_dependency(bucket: str):
     return _enforce_rate_limit
 
 
+def _issue_auth_tokens(user: dict[str, Any]) -> AuthResponse:
+    access_token, expires_in = create_access_token(user)
+    refresh_token, token_id, expires_at = create_refresh_token(user)
+    get_user_store().store_refresh_token(
+        token_id=token_id,
+        user_id=str(user["id"]),
+        token_hash=hash_token(refresh_token),
+        expires_at=expires_at,
+    )
+    return AuthResponse(
+        user=UserPublic(**public_user_dict(user)),
+        access_token=access_token,
+        refresh_token=refresh_token,
+        expires_in=expires_in,
+    )
+
+
+def _resolve_conversation_context(
+    current_user: dict[str, Any] | None,
+    conversation_id: str | None,
+    provided_history: list[dict[str, str]] | None,
+    query_for_title: str,
+    *,
+    auto_create: bool,
+) -> tuple[str | None, list[dict[str, str]] | None]:
+    """Validate ownership of `conversation_id`, load stored turns, or auto-create a thread."""
+    if conversation_id and current_user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required to access or continue a saved conversation.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if current_user is None:
+        return None, provided_history
+
+    store = get_user_store()
+    user_id = str(current_user["id"])
+
+    if conversation_id:
+        stored_history = store.get_recent_messages_for_rag(
+            user_id=user_id,
+            conversation_id=conversation_id,
+            max_messages=config.CHAT_HISTORY_CONTEXT_TURNS,
+        )
+        if stored_history is None:
+            raise HTTPException(status_code=404, detail=f"Conversation '{conversation_id}' not found.")
+        effective_history = provided_history if provided_history else (stored_history or None)
+        return conversation_id, effective_history
+
+    if auto_create:
+        conv = store.create_conversation(
+            user_id=user_id,
+            title=auto_title_from_query(query_for_title),
+        )
+        return str(conv["id"]), provided_history
+
+    return None, provided_history
+
+
+def _sanitize_products_for_storage(products: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    if not products:
+        return []
+    return [ProductItem(**_sanitize_product(item)).model_dump() for item in products]
+
+
 # ---------------------------------------------------------------------------
 # SSE Formatting Helpers for POST /api/v1/chat/stream
 # ---------------------------------------------------------------------------
@@ -388,18 +578,50 @@ def _format_sse(event: str, data: Any) -> str:
     return f"event: {event}\ndata: {payload}\n\n"
 
 
+async def _persist_streamed_turn(
+    user_id: str | None,
+    conversation_id: str | None,
+    query: str,
+    answer: str,
+    retrieved_products: list[dict[str, Any]],
+    grounded: bool | None,
+) -> None:
+    if not user_id or not conversation_id:
+        return
+    try:
+        await asyncio.to_thread(
+            get_user_store().append_conversation_turn,
+            user_id,
+            conversation_id,
+            user_content=query,
+            assistant_content=answer,
+            retrieved_products=retrieved_products,
+            grounded=grounded,
+        )
+    except Exception as exc:
+        logger.warning("Failed to persist streamed chat turn for conversation %s: %s", conversation_id, exc)
+
+
 async def _stream_chat_events(
     query: str,
     history: list[dict[str, str]] | None,
     top_k: int,
+    *,
+    user_id: str | None = None,
+    conversation_id: str | None = None,
 ) -> AsyncIterator[str]:
     """Yield SSE frames from `rag.generate_answer_stream` if available, else adapt `generate_answer`."""
     try:
         stream_fn = getattr(rag_mod, "generate_answer_stream", None)
         if callable(stream_fn):
             sent_done = False
+            collected_tokens: list[str] = []
+            collected_products: list[dict[str, Any]] = []
+            collected_grounded: bool | None = None
+
             async for chunk in stream_fn(query=query, history=history, top_k=top_k):
                 if isinstance(chunk, str):
+                    collected_tokens.append(chunk)
                     yield _format_sse("token", {"token": chunk})
                 elif isinstance(chunk, dict):
                     if "event" in chunk:
@@ -415,34 +637,88 @@ async def _stream_chat_events(
                         event_name = "message"
                         data_obj = chunk
 
+                    if isinstance(data_obj, dict):
+                        if "token" in data_obj and isinstance(data_obj["token"], str):
+                            collected_tokens.append(data_obj["token"])
+                        elif "delta" in data_obj and isinstance(data_obj["delta"], str):
+                            collected_tokens.append(data_obj["delta"])
+                        if "retrieved_products" in data_obj and isinstance(data_obj["retrieved_products"], list):
+                            collected_products = _sanitize_products_for_storage(data_obj["retrieved_products"])
+                        if "grounded" in data_obj:
+                            collected_grounded = bool(data_obj["grounded"])
+
+                    if event_name == "sources" and conversation_id and isinstance(data_obj, dict):
+                        data_obj = {**data_obj, "conversation_id": conversation_id}
+
                     if event_name == "done":
                         sent_done = True
+                        final_answer = (
+                            str(data_obj["answer"])
+                            if isinstance(data_obj, dict) and data_obj.get("answer")
+                            else "".join(collected_tokens)
+                        )
+                        await _persist_streamed_turn(
+                            user_id=user_id,
+                            conversation_id=conversation_id,
+                            query=query,
+                            answer=final_answer,
+                            retrieved_products=collected_products,
+                            grounded=collected_grounded,
+                        )
+                        if conversation_id and isinstance(data_obj, dict):
+                            data_obj = {**data_obj, "conversation_id": conversation_id}
+
                     yield _format_sse(event_name, data_obj)
                 else:
-                    yield _format_sse("token", {"token": str(chunk)})
+                    text = str(chunk)
+                    collected_tokens.append(text)
+                    yield _format_sse("token", {"token": text})
 
             if not sent_done:
-                yield _format_sse("done", {"done": True})
+                await _persist_streamed_turn(
+                    user_id=user_id,
+                    conversation_id=conversation_id,
+                    query=query,
+                    answer="".join(collected_tokens),
+                    retrieved_products=collected_products,
+                    grounded=collected_grounded,
+                )
+                done_tail: dict[str, Any] = {"done": True}
+                if conversation_id:
+                    done_tail["conversation_id"] = conversation_id
+                yield _format_sse("done", done_tail)
             return
 
         # Fallback adapter until Member 3's generate_answer_stream is merged
         out = await generate_answer(query=query, history=history, top_k=top_k)
-        sanitized_products = [
-            ProductItem(**_sanitize_product(item)).model_dump()
-            for item in out.get("retrieved_products", [])
-        ]
-        yield _format_sse("sources", {"retrieved_products": sanitized_products})
+        sanitized_products = _sanitize_products_for_storage(out.get("retrieved_products", []))
+        sources_payload: dict[str, Any] = {"retrieved_products": sanitized_products}
+        if conversation_id:
+            sources_payload["conversation_id"] = conversation_id
+        yield _format_sse("sources", sources_payload)
 
         answer = str(out.get("answer") or "")
         for token in _TOKEN_CHUNK_RE.findall(answer):
             yield _format_sse("token", {"token": token})
             await asyncio.sleep(0)
 
+        grounded_flag = bool(out.get("grounded", False))
+        await _persist_streamed_turn(
+            user_id=user_id,
+            conversation_id=conversation_id,
+            query=query,
+            answer=answer,
+            retrieved_products=sanitized_products,
+            grounded=grounded_flag,
+        )
+
         done_payload: dict[str, Any] = {
             "answer": answer,
-            "grounded": bool(out.get("grounded", False)),
+            "grounded": grounded_flag,
             "retrieved_products": sanitized_products,
         }
+        if conversation_id:
+            done_payload["conversation_id"] = conversation_id
         if "used_fallback" in out:
             done_payload["used_fallback"] = bool(out["used_fallback"])
         if "provider" in out:
@@ -468,7 +744,7 @@ async def lifespan(_app: FastAPI):
         try:
             ensure_monitoring_tables()
         except Exception as exc:
-            logger.warning("Could not initialize PostgreSQL monitoring tables at startup: %s", exc)
+            logger.warning("Could not initialize PostgreSQL tables at startup: %s", exc)
     try:
         yield
     finally:
@@ -482,7 +758,8 @@ def create_app() -> FastAPI:
         description=(
             "Standalone ML backend for CatalogSearch. Classifies user query intent "
             "(`search` vs `info`) and routes to classical/hybrid IR or grounded RAG, "
-            "plus catalog browsing, facets, feedback, streaming chat, and drift analytics."
+            "plus user auth/RBAC, persistent chat & search history, catalog browsing, "
+            "facets, feedback, streaming chat, and drift analytics."
         ),
         lifespan=lifespan,
     )
@@ -507,12 +784,260 @@ def create_app() -> FastAPI:
 
     rate_limit_analytics = _make_rate_limit_dependency("analytics")
     rate_limit_feedback = _make_rate_limit_dependency("feedback")
+    rate_limit_auth_signup = _make_rate_limit_dependency(
+        "auth_signup",
+        max_requests_fn=lambda: config.AUTH_RATE_LIMIT_REQUESTS,
+        window_seconds_fn=lambda: config.AUTH_RATE_LIMIT_WINDOW_SECONDS,
+    )
+    rate_limit_auth_login = _make_rate_limit_dependency(
+        "auth_login",
+        max_requests_fn=lambda: config.AUTH_RATE_LIMIT_REQUESTS,
+        window_seconds_fn=lambda: config.AUTH_RATE_LIMIT_WINDOW_SECONDS,
+    )
+    rate_limit_auth_refresh = _make_rate_limit_dependency(
+        "auth_refresh",
+        max_requests_fn=lambda: config.AUTH_RATE_LIMIT_REQUESTS,
+        window_seconds_fn=lambda: config.AUTH_RATE_LIMIT_WINDOW_SECONDS,
+    )
 
     # -----------------------------------------------------------------------
     # Versioned API router (/api/v1)
     # -----------------------------------------------------------------------
     v1 = APIRouter(prefix="/api/v1", tags=["v1"])
 
+    # --- Auth Endpoints ---
+    @v1.post("/auth/signup", response_model=AuthResponse, status_code=status.HTTP_201_CREATED, tags=["auth"])
+    def v1_auth_signup(
+        payload: SignupRequest,
+        _rl: None = Depends(rate_limit_auth_signup),
+    ) -> AuthResponse:
+        """Register a new user account and return access + refresh JWT tokens."""
+        pw_hash = hash_password(payload.password)
+        try:
+            user = get_user_store().create_user(
+                email=payload.email,
+                password_hash=pw_hash,
+                display_name=payload.display_name,
+                role="user",
+            )
+        except DuplicateEmailError:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="An account with this email already exists.",
+            ) from None
+        return _issue_auth_tokens(user)
+
+    @v1.post("/auth/login", response_model=AuthResponse, tags=["auth"])
+    def v1_auth_login(
+        payload: LoginRequest,
+        _rl: None = Depends(rate_limit_auth_login),
+    ) -> AuthResponse:
+        """Sign in with email and password and return access + refresh JWT tokens."""
+        user = get_user_store().get_user_by_email(payload.email)
+        if user is None:
+            dummy_verify_password(payload.password)
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
+
+        if not verify_password(payload.password, user["password_hash"]):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
+
+        if not user.get("is_active", True):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled.")
+
+        return _issue_auth_tokens(user)
+
+    @v1.post("/auth/refresh", response_model=AuthResponse, tags=["auth"])
+    def v1_auth_refresh(
+        payload: RefreshRequest,
+        _rl: None = Depends(rate_limit_auth_refresh),
+    ) -> AuthResponse:
+        """Rotate a valid refresh token and issue a fresh access + refresh token pair."""
+        try:
+            claims = decode_token(payload.refresh_token, expected_type="refresh")
+        except AuthTokenError as exc:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from None
+
+        store = get_user_store()
+        token_hash = hash_token(payload.refresh_token)
+        stored = store.get_refresh_token_by_hash(token_hash)
+        if stored is None or stored["revoked"]:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Refresh token has been revoked or is invalid.",
+            )
+
+        expires_at = datetime.fromisoformat(stored["expires_at"])
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) >= expires_at:
+            store.revoke_refresh_token_by_hash(token_hash)
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token has expired.")
+
+        user = store.get_user_by_id(str(claims["sub"]))
+        if user is None or not user.get("is_active", True):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User account not found or inactive.")
+
+        # Rotate: revoke old refresh token before issuing new pair
+        store.revoke_refresh_token_by_hash(token_hash)
+        return _issue_auth_tokens(user)
+
+    @v1.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT, tags=["auth"])
+    def v1_auth_logout(
+        payload: LogoutRequest | None = None,
+        authorization: str | None = Header(default=None, alias="Authorization"),
+    ) -> Response:
+        """Revoke the current refresh token (or all active sessions for the user)."""
+        body = payload or LogoutRequest()
+        store = get_user_store()
+        if body.refresh_token:
+            store.revoke_refresh_token_by_hash(hash_token(body.refresh_token))
+        if body.all_sessions:
+            current_user = get_current_user(authorization=authorization)
+            store.revoke_all_user_refresh_tokens(str(current_user["id"]))
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    @v1.get("/auth/me", response_model=UserPublic, tags=["auth"])
+    def v1_auth_me(
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> UserPublic:
+        """Return the authenticated user's profile."""
+        return UserPublic(**public_user_dict(current_user))
+
+    # --- Chat Conversation History Endpoints (Authenticated, Strictly Owner-Scoped) ---
+    @v1.get("/conversations", response_model=ConversationListResponse, tags=["history"])
+    def v1_list_conversations(
+        limit: int = Query(default=50, ge=1, le=100),
+        offset: int = Query(default=0, ge=0),
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> ConversationListResponse:
+        """List the authenticated user's past chat assistant conversations (newest updated first)."""
+        total, items = get_user_store().list_conversations(
+            str(current_user["id"]),
+            limit=limit,
+            offset=offset,
+        )
+        return ConversationListResponse(
+            total=total,
+            items=[ConversationSummary(**item) for item in items],
+        )
+
+    @v1.post(
+        "/conversations",
+        response_model=ConversationSummary,
+        status_code=status.HTTP_201_CREATED,
+        tags=["history"],
+    )
+    def v1_create_conversation(
+        payload: ConversationCreateRequest | None = None,
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> ConversationSummary:
+        """Start a brand-new chat assistant conversation for the authenticated user."""
+        title = payload.title if payload else None
+        conv = get_user_store().create_conversation(str(current_user["id"]), title=title)
+        return ConversationSummary(**conv)
+
+    @v1.get("/conversations/{conversation_id}", response_model=ConversationDetail, tags=["history"])
+    def v1_get_conversation(
+        conversation_id: str,
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> ConversationDetail:
+        """Fetch a saved conversation and its full ordered message history."""
+        conv = get_user_store().get_conversation(str(current_user["id"]), conversation_id)
+        if conv is None:
+            raise HTTPException(status_code=404, detail=f"Conversation '{conversation_id}' not found.")
+
+        messages = [
+            ChatMessageItem(
+                id=msg["id"],
+                role=msg["role"],
+                content=msg["content"],
+                retrieved_products=[ProductItem(**_sanitize_product(p)) for p in msg.get("retrieved_products", [])],
+                grounded=msg.get("grounded"),
+                created_at=msg["created_at"],
+            )
+            for msg in conv["messages"]
+        ]
+        return ConversationDetail(
+            id=conv["id"],
+            title=conv["title"],
+            created_at=conv["created_at"],
+            updated_at=conv["updated_at"],
+            messages=messages,
+        )
+
+    @v1.patch("/conversations/{conversation_id}", response_model=ConversationSummary, tags=["history"])
+    def v1_rename_conversation(
+        conversation_id: str,
+        payload: ConversationRenameRequest,
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> ConversationSummary:
+        """Rename one of the authenticated user's conversations."""
+        updated = get_user_store().rename_conversation(
+            str(current_user["id"]),
+            conversation_id,
+            payload.title,
+        )
+        if updated is None:
+            raise HTTPException(status_code=404, detail=f"Conversation '{conversation_id}' not found.")
+        return ConversationSummary(**updated)
+
+    @v1.delete("/conversations/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["history"])
+    def v1_delete_conversation(
+        conversation_id: str,
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> Response:
+        """Delete one of the authenticated user's conversations and all its messages."""
+        deleted = get_user_store().delete_conversation(str(current_user["id"]), conversation_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail=f"Conversation '{conversation_id}' not found.")
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    # --- Previous Search History Endpoints (Authenticated, Strictly Owner-Scoped) ---
+    @v1.get("/history/searches", response_model=SearchHistoryListResponse, tags=["history"])
+    def v1_list_search_history(
+        limit: int = Query(default=20, ge=1, le=100),
+        offset: int = Query(default=0, ge=0),
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> SearchHistoryListResponse:
+        """List the authenticated user's previous searches (newest first)."""
+        total, items = get_user_store().list_search_history(
+            str(current_user["id"]),
+            limit=limit,
+            offset=offset,
+        )
+        return SearchHistoryListResponse(
+            total=total,
+            items=[SearchHistoryItem(**item) for item in items],
+        )
+
+    @v1.get("/history/searches/latest", response_model=LatestSearchResponse, tags=["history"])
+    def v1_get_latest_search(
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> LatestSearchResponse:
+        """Return the authenticated user's last previous search (for quick resume in the UI)."""
+        latest = get_user_store().get_latest_search(str(current_user["id"]))
+        return LatestSearchResponse(search=SearchHistoryItem(**latest) if latest else None)
+
+    @v1.delete("/history/searches/{search_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["history"])
+    def v1_delete_search_entry(
+        search_id: int,
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> Response:
+        """Delete a single search history entry owned by the authenticated user."""
+        deleted = get_user_store().delete_search_entry(str(current_user["id"]), search_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail=f"Search history item '{search_id}' not found.")
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    @v1.delete("/history/searches", response_model=ClearHistoryResponse, tags=["history"])
+    def v1_clear_search_history(
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> ClearHistoryResponse:
+        """Clear all previous search history for the authenticated user."""
+        count = get_user_store().clear_search_history(str(current_user["id"]))
+        return ClearHistoryResponse(deleted=count)
+
+    # --- System, ML, Search, RAG & Catalog Endpoints ---
     @v1.get("/health", response_model=HealthResponse, tags=["system"])
     def v1_health() -> HealthResponse:
         clf_service = get_classifier_service()
@@ -538,19 +1063,84 @@ def create_app() -> FastAPI:
         )
 
     @v1.post("/query", response_model=QueryResponse, tags=["search-and-rag"])
-    async def v1_query(payload: QueryRequest) -> dict[str, Any]:
+    async def v1_query(
+        payload: QueryRequest,
+        current_user: dict[str, Any] | None = Depends(get_optional_current_user),
+    ) -> dict[str, Any]:
         """Classify query intent with the ML model and route to IR or RAG."""
         try:
-            history = [turn.model_dump() for turn in payload.history] if payload.history else None
-            return await route_query(
+            provided_history = [turn.model_dump() for turn in payload.history] if payload.history else None
+            active_conv_id, effective_history = await asyncio.to_thread(
+                _resolve_conversation_context,
+                current_user,
+                payload.conversation_id,
+                provided_history,
+                payload.query,
+                auto_create=False,
+            )
+
+            out = await route_query(
                 query=payload.query,
                 session_id=payload.session_id,
                 method=payload.method,
                 top_k=payload.top_k,
                 category=payload.category,
                 max_price=payload.max_price,
-                history=history,
+                history=effective_history,
             )
+
+            if current_user is not None:
+                user_id = str(current_user["id"])
+                store = get_user_store()
+                result_count = 0
+
+                if out.get("route") == "rag" and isinstance(out.get("result"), dict):
+                    rag_result = out["result"]
+                    sanitized_prods = _sanitize_products_for_storage(rag_result.get("retrieved_products", []))
+                    result_count = len(sanitized_prods)
+                    try:
+                        if active_conv_id is None:
+                            created = await asyncio.to_thread(
+                                store.create_conversation,
+                                user_id,
+                                auto_title_from_query(payload.query),
+                            )
+                            active_conv_id = str(created["id"])
+                        await asyncio.to_thread(
+                            store.append_conversation_turn,
+                            user_id,
+                            active_conv_id,
+                            user_content=payload.query,
+                            assistant_content=str(rag_result.get("answer") or ""),
+                            retrieved_products=sanitized_prods,
+                            grounded=bool(rag_result.get("grounded", False)),
+                        )
+                        rag_result["conversation_id"] = active_conv_id
+                        out["conversation_id"] = active_conv_id
+                    except ConversationNotFoundError:
+                        raise HTTPException(status_code=404, detail=f"Conversation '{active_conv_id}' not found.") from None
+                    except Exception as exc:
+                        logger.warning("Failed persisting RAG turn from /query: %s", exc)
+                elif isinstance(out.get("result"), list):
+                    result_count = len(out["result"])
+
+                try:
+                    await asyncio.to_thread(
+                        store.record_search,
+                        user_id,
+                        payload.query,
+                        intent=out.get("intent"),
+                        route=out.get("route"),
+                        method=payload.method,
+                        category=payload.category,
+                        max_price=payload.max_price,
+                        result_count=result_count,
+                        conversation_id=active_conv_id,
+                    )
+                except Exception as exc:
+                    logger.warning("Failed recording search_history from /query: %s", exc)
+
+            return out
         except HTTPException:
             raise
         except Exception:
@@ -558,7 +1148,10 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=500, detail=INTERNAL_SERVER_ERROR_DETAIL) from None
 
     @v1.post("/search", response_model=SearchResponse, tags=["search-and-rag"])
-    def v1_search(payload: SearchRequest) -> SearchResponse:
+    def v1_search(
+        payload: SearchRequest,
+        current_user: dict[str, Any] | None = Depends(get_optional_current_user),
+    ) -> SearchResponse:
         """Direct classical/hybrid IR search bypassing intent routing."""
         results = get_retriever().retrieve(
             query=payload.query,
@@ -567,6 +1160,21 @@ def create_app() -> FastAPI:
             category=payload.category,
             max_price=payload.max_price,
         )
+        if current_user is not None:
+            try:
+                get_user_store().record_search(
+                    str(current_user["id"]),
+                    payload.query,
+                    intent="search",
+                    route="retrieval",
+                    method=payload.method,
+                    category=payload.category,
+                    max_price=payload.max_price,
+                    result_count=len(results),
+                )
+            except Exception as exc:
+                logger.warning("Failed recording search_history from /search: %s", exc)
+
         return SearchResponse(
             query=payload.query,
             method=payload.method,
@@ -575,16 +1183,44 @@ def create_app() -> FastAPI:
         )
 
     @v1.post("/chat", response_model=ChatResponse, tags=["search-and-rag"])
-    async def v1_chat(payload: ChatRequest) -> ChatResponse:
-        """Direct grounded RAG chatbot endpoint."""
+    async def v1_chat(
+        payload: ChatRequest,
+        current_user: dict[str, Any] | None = Depends(get_optional_current_user),
+    ) -> ChatResponse:
+        """Direct grounded RAG chatbot endpoint (persists turns when authenticated)."""
         try:
-            history = [turn.model_dump() for turn in payload.history] if payload.history else None
+            provided_history = [turn.model_dump() for turn in payload.history] if payload.history else None
+            active_conv_id, effective_history = await asyncio.to_thread(
+                _resolve_conversation_context,
+                current_user,
+                payload.conversation_id,
+                provided_history,
+                payload.query,
+                auto_create=True,
+            )
+
             out = await generate_answer(
                 query=payload.query,
-                history=history,
+                history=effective_history,
                 top_k=payload.top_k,
             )
-            return ChatResponse(**out)
+
+            if current_user is not None and active_conv_id is not None:
+                sanitized_prods = _sanitize_products_for_storage(out.get("retrieved_products", []))
+                try:
+                    await asyncio.to_thread(
+                        get_user_store().append_conversation_turn,
+                        str(current_user["id"]),
+                        active_conv_id,
+                        user_content=payload.query,
+                        assistant_content=str(out.get("answer") or ""),
+                        retrieved_products=sanitized_prods,
+                        grounded=bool(out.get("grounded", False)),
+                    )
+                except Exception as exc:
+                    logger.warning("Failed persisting /chat turn for conversation %s: %s", active_conv_id, exc)
+
+            return ChatResponse(**{**out, "conversation_id": active_conv_id})
         except HTTPException:
             raise
         except Exception:
@@ -592,11 +1228,28 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=500, detail=INTERNAL_SERVER_ERROR_DETAIL) from None
 
     @v1.post("/chat/stream", tags=["search-and-rag"])
-    async def v1_chat_stream(payload: ChatRequest) -> StreamingResponse:
+    async def v1_chat_stream(
+        payload: ChatRequest,
+        current_user: dict[str, Any] | None = Depends(get_optional_current_user),
+    ) -> StreamingResponse:
         """Streaming Server-Sent Events (SSE) endpoint for the grounded RAG chatbot."""
-        history = [turn.model_dump() for turn in payload.history] if payload.history else None
+        provided_history = [turn.model_dump() for turn in payload.history] if payload.history else None
+        active_conv_id, effective_history = await asyncio.to_thread(
+            _resolve_conversation_context,
+            current_user,
+            payload.conversation_id,
+            provided_history,
+            payload.query,
+            auto_create=True,
+        )
         return StreamingResponse(
-            _stream_chat_events(query=payload.query, history=history, top_k=payload.top_k),
+            _stream_chat_events(
+                query=payload.query,
+                history=effective_history,
+                top_k=payload.top_k,
+                user_id=str(current_user["id"]) if current_user is not None else None,
+                conversation_id=active_conv_id,
+            ),
             media_type="text/event-stream",
             headers={
                 "Cache-Control": "no-cache",
@@ -683,7 +1336,7 @@ def create_app() -> FastAPI:
 
     @v1.get("/analytics", tags=["monitoring"])
     def v1_analytics(
-        _auth: None = Depends(require_admin_api_key),
+        _auth: None = Depends(require_admin_access),
         _rl: None = Depends(rate_limit_analytics),
     ) -> dict[str, Any]:
         """Return operational query log summary, sliding-window drift report, and flagged queries."""
@@ -708,7 +1361,7 @@ def create_app() -> FastAPI:
     @v1.post("/feedback", response_model=FeedbackResponse, tags=["monitoring"])
     def v1_feedback(
         payload: FeedbackRequest,
-        _auth: None = Depends(require_admin_api_key),
+        _auth: None = Depends(require_admin_access),
         _rl: None = Depends(rate_limit_feedback),
     ) -> FeedbackResponse:
         """Persist a verified query intent label to PostgreSQL (or file-locked CSV locally)."""

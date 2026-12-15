@@ -13,6 +13,17 @@ services:
       # Optional admin key protecting GET /api/v1/analytics and POST /api/v1/feedback.
       - key: ADMIN_API_KEY
         sync: false
+      # Secret key for signing user JWT access & refresh tokens (set in Render dashboard).
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "7"
+      - key: AUTH_RATE_LIMIT_REQUESTS
+        value: "15"
+      - key: AUTH_RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
       # Rate limiting for admin/monitoring endpoints (requests per window per client IP).
       - key: RATE_LIMIT_REQUESTS
         value: "60"
