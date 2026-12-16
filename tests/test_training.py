@@ -105,3 +105,15 @@ def test_classifier_tfidf_keeps_hyphenated_model_codes():
     vocab = union.transformer_list[0][1].named_steps["tfidf"].vocabulary_
     for token in ("wh-1000xm5", "usb-c", "3-in-1"):
         assert token in vocab
+
+
+def test_embedding_transformer_does_not_pickle_model_weights():
+    import pickle
+
+    from catalogsearch.preprocessing.features import FastEmbedTransformer
+
+    transformer = FastEmbedTransformer()
+    transformer._model = object()  # stand-in for loaded ONNX/PyTorch weights
+    restored = pickle.loads(pickle.dumps(transformer))
+    assert restored._model is None
+    assert restored.model_name == transformer.model_name

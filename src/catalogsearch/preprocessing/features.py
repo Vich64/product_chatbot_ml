@@ -95,30 +95,90 @@ class QueryMetaFeatureExtractor(BaseEstimator, TransformerMixin):
         return np.asarray(rows, dtype=np.float64)
 
 
-class SentenceEmbeddingTransformer(BaseEstimator, TransformerMixin):
-    """Optional dense embedding extractor backed by sentence-transformers."""
+class _LazyEmbeddingTransformer(BaseEstimator, TransformerMixin):
+    """Base class for embedding transformers that load their model lazily.
 
-    def __init__(self, model_name: str = config.EMBEDDING_MODEL_NAME) -> None:
+    The loaded model is never pickled: ``__getstate__`` drops it so ``joblib.dump``
+    stores only the model *name*, and the weights are reloaded on first ``transform``.
+    """
+
+    def __init__(self, model_name: str) -> None:
         self.model_name = model_name
         self._model = None
 
+    def __getstate__(self) -> dict:
+        state = self.__dict__.copy()
+        state["_model"] = None
+        return state
+
+    def __setstate__(self, state: dict) -> None:
+        self.__dict__.update(state)
+        self.__dict__.setdefault("_model", None)
+
+    def _load_model(self):  # pragma: no cover - implemented by subclasses
+        raise NotImplementedError
+
+    def _encode(self, texts: list[str]) -> np.ndarray:  # pragma: no cover
+        raise NotImplementedError
+
     def _get_model(self):
         if self._model is None:
-            from sentence_transformers import SentenceTransformer
-
-            self._model = SentenceTransformer(self.model_name)
+            self._model = self._load_model()
         return self._model
 
-    def fit(self, X: Iterable[str], y: Iterable[str] | None = None) -> "SentenceEmbeddingTransformer":
+    def fit(self, X: Iterable[str], y: Iterable[str] | None = None) -> "_LazyEmbeddingTransformer":
         return self
 
     def transform(self, X: Iterable[str]) -> np.ndarray:
-        model = self._get_model()
-        return np.asarray(model.encode([str(x) for x in X], normalize_embeddings=True))
+        return np.asarray(self._encode([str(x) for x in X]), dtype=np.float32)
 
 
-def build_feature_pipeline(use_embeddings: bool = False) -> FeatureUnion:
-    """Build combined TF-IDF (word + char n-grams) + linguistic metadata feature union."""
+class SentenceEmbeddingTransformer(_LazyEmbeddingTransformer):
+    """Dense embedding extractor backed by sentence-transformers (PyTorch, dev only)."""
+
+    def __init__(self, model_name: str = config.EMBEDDING_MODEL_NAME) -> None:
+        super().__init__(model_name=model_name)
+
+    def _load_model(self):
+        from sentence_transformers import SentenceTransformer
+
+        return SentenceTransformer(self.model_name)
+
+    def _encode(self, texts: list[str]) -> np.ndarray:
+        return self._get_model().encode(texts, normalize_embeddings=True)
+
+
+class FastEmbedTransformer(_LazyEmbeddingTransformer):
+    """Lightweight ONNX embedding extractor backed by ``fastembed`` (no PyTorch needed)."""
+
+    def __init__(self, model_name: str = config.CLASSIFIER_FASTEMBED_MODEL) -> None:
+        super().__init__(model_name=model_name)
+
+    def _load_model(self):
+        from fastembed import TextEmbedding
+
+        return TextEmbedding(self.model_name)
+
+    def _encode(self, texts: list[str]) -> np.ndarray:
+        vectors = np.asarray(list(self._get_model().embed(texts)), dtype=np.float32)
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        return vectors / np.clip(norms, 1e-12, None)
+
+
+EMBEDDING_BACKENDS: dict[str, type[_LazyEmbeddingTransformer]] = {
+    "fastembed": FastEmbedTransformer,
+    "sentence_transformers": SentenceEmbeddingTransformer,
+}
+
+
+def build_feature_pipeline(
+    use_embeddings: bool = False,
+    embedding_backend: str = "fastembed",
+) -> FeatureUnion:
+    """Build combined TF-IDF (word + char n-grams) + linguistic metadata feature union.
+
+    ``embedding_backend`` is ``"fastembed"`` (ONNX, default) or ``"sentence_transformers"``.
+    """
     transformers: list[tuple[str, BaseEstimator]] = [
         (
             "word_tfidf",
@@ -159,7 +219,11 @@ def build_feature_pipeline(use_embeddings: bool = False) -> FeatureUnion:
     ]
 
     if use_embeddings:
-        transformers.append(("embeddings", SentenceEmbeddingTransformer()))
+        if embedding_backend not in EMBEDDING_BACKENDS:
+            raise ValueError(
+                f"Unknown embedding_backend '{embedding_backend}'. Expected one of {sorted(EMBEDDING_BACKENDS)}."
+            )
+        transformers.append(("embeddings", EMBEDDING_BACKENDS[embedding_backend]()))
 
     return FeatureUnion(transformers)
 

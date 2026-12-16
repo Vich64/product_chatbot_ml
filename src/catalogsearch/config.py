@@ -163,6 +163,8 @@ TFIDF_WORD_NGRAM_RANGE: tuple[int, int] = (1, 2)
 TFIDF_CHAR_MAX_FEATURES: int = 3000
 TFIDF_CHAR_NGRAM_RANGE: tuple[int, int] = (3, 5)
 EMBEDDING_MODEL_NAME: str = "all-MiniLM-L6-v2"
+# ONNX model used by the classifier's optional fastembed feature (no PyTorch dependency)
+CLASSIFIER_FASTEMBED_MODEL: str = "BAAI/bge-small-en-v1.5"
 
 CONFIDENCE_THRESHOLD: float = 0.60
 LOW_CONFIDENCE_THRESHOLD: float = 0.70
