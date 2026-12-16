@@ -422,11 +422,15 @@ def test_drift_sliding_window_and_demo_session_filtering():
 
 
 def test_dynamic_baseline_from_latest_json(tmp_path: Path):
-    # Real models/latest.json derives search_ratio=12/25=0.48 from confusion_matrix
+    # Real models/latest.json derives search_ratio from the held-out confusion matrix
+    # (computed here so the test survives retraining instead of hardcoding one model's split)
+    held_out = json.loads(config.LATEST_MODEL_POINTER.read_text(encoding="utf-8"))["metrics"]["held_out_test"]
+    cm = held_out["confusion_matrix"]
+    expected_sr = sum(cm[held_out["labels"].index("search")]) / sum(sum(row) for row in cm)
     real_baseline = load_baseline_from_model_metadata(config.LATEST_MODEL_POINTER)
     assert real_baseline["source"] == "latest.json"
     assert real_baseline["model_file"] is not None
-    assert real_baseline["search_ratio"] == pytest.approx(0.48, abs=1e-4)
+    assert real_baseline["search_ratio"] == pytest.approx(expected_sr, abs=1e-4)
 
     # Custom latest.json with explicit baseline mean_confidence and empirical confidence_samples
     custom_meta = tmp_path / "latest.json"
