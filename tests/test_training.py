@@ -135,3 +135,23 @@ def test_meta_feature_sets_for_ablation():
 
     names = [name for name, _ in build_feature_pipeline(meta_features="none").transformer_list]
     assert "meta" not in names
+
+
+def test_predict_returns_full_class_probabilities():
+    from catalogsearch.deployment.predict import IntentClassifierService
+    from catalogsearch.training.train_classifier import build_classifier_pipeline
+
+    df = load_intent_dataset()
+    pipe = build_classifier_pipeline("logistic_regression")
+    pipe.fit(df["query"], df["label"])
+    service = IntentClassifierService(model=pipe)
+
+    pred = service.predict("which laptop is best for coding?")
+    assert set(pred["probabilities"]) == {"search", "info"}
+    assert abs(sum(pred["probabilities"].values()) - 1.0) < 1e-3
+    assert pred["confidence"] == max(pred["probabilities"].values())
+
+    batch = service.predict_batch(["airpods pro 2", "", "is 16gb ram enough"])
+    assert len(batch) == 3
+    assert batch[1]["probabilities"] == {"search": 0.5, "info": 0.5}
+    assert service.predict_proba(["airpods pro 2"]).shape == (1, 2)

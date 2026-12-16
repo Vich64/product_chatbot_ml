@@ -48,26 +48,58 @@ class IntentClassifierService:
         self._ensure_loaded()
         return self._metadata
 
-    def predict(self, query: str) -> dict[str, Any]:
-        """Classify a single query and return {'label': 'search'|'info', 'confidence': float}."""
-        clean_query = str(query or "").strip()
-        if not clean_query:
-            return {"label": "search", "confidence": 0.5}
+    @property
+    def classes(self) -> list[str]:
+        return [str(c) for c in self._ensure_loaded().classes_]
 
+    def predict_proba(self, queries: list[str]) -> np.ndarray:
+        """Return an (n_queries, n_classes) probability matrix, columns ordered as ``classes``."""
         model = self._ensure_loaded()
+        texts = [str(q or "").strip() for q in queries]
         if hasattr(model, "predict_proba"):
-            probs = model.predict_proba([clean_query])[0]
-            best_idx = int(np.argmax(probs))
-            label = str(model.classes_[best_idx])
-            confidence = float(probs[best_idx])
-        else:
-            label = str(model.predict([clean_query])[0])
-            confidence = 1.0
+            return np.asarray(model.predict_proba(texts), dtype=float)
+        # Hard-label models: one-hot "probabilities"
+        preds = model.predict(texts)
+        classes = list(model.classes_)
+        out = np.zeros((len(texts), len(classes)), dtype=float)
+        for row, label in enumerate(preds):
+            out[row, classes.index(label)] = 1.0
+        return out
 
+    def predict_batch(self, queries: list[str]) -> list[dict[str, Any]]:
+        """Classify many queries at once (one vectorised model call)."""
+        queries = list(queries)
+        results: list[dict[str, Any]] = [self._empty_prediction()] * len(queries)
+        idx = [i for i, q in enumerate(queries) if str(q or "").strip()]
+        if not idx:
+            return results
+        probs = self.predict_proba([queries[i] for i in idx])
+        classes = self.classes
+        for row, i in enumerate(idx):
+            best = int(np.argmax(probs[row]))
+            results[i] = {
+                "label": classes[best],
+                "confidence": round(float(probs[row][best]), 4),
+                "probabilities": {c: round(float(p), 4) for c, p in zip(classes, probs[row])},
+            }
+        return results
+
+    @staticmethod
+    def _empty_prediction() -> dict[str, Any]:
+        uniform = 1.0 / len(config.INTENT_LABELS)
         return {
-            "label": label,
-            "confidence": round(confidence, 4),
+            "label": "search",
+            "confidence": round(uniform, 4),
+            "probabilities": {label: round(uniform, 4) for label in config.INTENT_LABELS},
         }
+
+    def predict(self, query: str) -> dict[str, Any]:
+        """Classify a single query.
+
+        Returns ``{'label': 'search'|'info', 'confidence': float, 'probabilities': {label: float}}``.
+        ``confidence`` is the (calibrated) probability of ``label``; ``probabilities`` holds every class.
+        """
+        return self.predict_batch([query])[0]
 
 
 _DEFAULT_SERVICE: IntentClassifierService | None = None
@@ -88,5 +120,5 @@ def reset_classifier_service() -> None:
 
 
 def classify_intent(query: str) -> dict[str, Any]:
-    """Module contract: returns {'label': 'search'|'info', 'confidence': float}."""
+    """Module contract: returns {'label', 'confidence', 'probabilities'} for one query."""
     return get_classifier_service().predict(query)
