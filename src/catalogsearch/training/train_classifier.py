@@ -208,6 +208,8 @@ def train_and_compare_models(
     use_embeddings: bool = False,
     test_size: float = config.TEST_SIZE,
     random_state: int = config.RANDOM_STATE,
+    meta_features: str = "all",
+    calibrate: bool = True,
 ) -> dict[str, Any]:
     """Train Logistic Regression baseline + SVM + Random Forest and compare CV & test metrics."""
     X_train, X_test, y_train, y_test = split_intent_dataset(
@@ -226,6 +228,8 @@ def train_and_compare_models(
             model_name=name,
             use_embeddings=use_embeddings,
             random_state=random_state,
+            meta_features=meta_features,
+            calibrate=calibrate,
         )
         cv_scores = cross_validate(
             pipe,
@@ -282,26 +286,24 @@ def tune_classifier(
     model_name: str = "logistic_regression",
     use_embeddings: bool = False,
     random_state: int = config.RANDOM_STATE,
+    meta_features: str = "all",
+    calibrate: bool = True,
 ) -> tuple[Pipeline, dict[str, Any]]:
     """Run stratified GridSearchCV for the selected classifier family."""
     pipe = build_classifier_pipeline(
         model_name=model_name,
         use_embeddings=use_embeddings,
         random_state=random_state,
+        meta_features=meta_features,
+        calibrate=calibrate,
     )
-    param_grids: dict[str, dict[str, list[Any]]] = {
-        "logistic_regression": {
-            "clf__C": [0.25, 1.0, 4.0, 10.0],
-        },
-        "svm": {
-            "clf__estimator__C": [0.25, 1.0, 4.0],
-        },
-        "random_forest": {
-            "clf__n_estimators": [100, 200],
-            "clf__max_depth": [None, 8, 16],
-        },
+    base_grids: dict[str, dict[str, list[Any]]] = {
+        "logistic_regression": {"C": [0.25, 1.0, 4.0, 10.0]},
+        "svm": {"C": [0.25, 1.0, 4.0]},
+        "random_forest": {"n_estimators": [100, 200], "max_depth": [None, 8, 16]},
     }
-    grid = param_grids.get(model_name, {})
+    prefix = _hyperparam_prefix(pipe)
+    grid = {f"{prefix}{key}": values for key, values in base_grids.get(model_name, {}).items()}
     min_class_count = int(pd.Series(y_train).value_counts().min())
     cv_splits = max(2, min(config.CV_FOLDS, min_class_count))
     cv = StratifiedKFold(n_splits=cv_splits, shuffle=True, random_state=random_state)
@@ -317,7 +319,7 @@ def tune_classifier(
     search.fit(X_train, y_train)
     info = {
         "model_name": model_name,
-        "best_params": search.best_params_,
+        "best_params": {k.split("__")[-1]: v for k, v in search.best_params_.items()},
         "best_cv_f1_macro": round(float(search.best_score_), 4),
     }
     return search.best_estimator_, info
@@ -385,15 +387,42 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--use-embeddings",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Include fastembed (ONNX) sentence embeddings in the feature union (default: on).",
+    )
+    parser.add_argument(
+        "--meta-features",
+        choices=["all", "no_shortcuts", "none"],
+        default="none",
+        help="Handcrafted meta-feature set (default 'none': best in the ablation study).",
+    )
+    parser.add_argument(
+        "--calibrate",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Wrap the classifier in CalibratedClassifierCV (default: on).",
+    )
+    parser.add_argument(
+        "--ablation",
         action="store_true",
-        help="Include sentence-transformer embeddings in the feature union.",
+        help="Only run the feature/calibration ablation study and print the table.",
     )
     args = parser.parse_args(argv)
 
     df = load_intent_dataset(args.data)
     print(f"Loaded {len(df)} labelled queries ({df['label'].value_counts().to_dict()})")
 
-    comparison_out = train_and_compare_models(df, use_embeddings=args.use_embeddings)
+    if args.ablation:
+        print(run_ablation(df).to_string(index=False))
+        return 0
+
+    feature_options = {
+        "use_embeddings": args.use_embeddings,
+        "meta_features": args.meta_features,
+        "calibrate": args.calibrate,
+    }
+    comparison_out = train_and_compare_models(df, **feature_options)
     print("\nModel Comparison (CV + Held-out Test):")
     print(comparison_out["comparison"].to_string(index=False))
 
@@ -403,7 +432,7 @@ def main(argv: list[str] | None = None) -> int:
         split["X_train"],
         split["y_train"],
         model_name=chosen_name,
-        use_embeddings=args.use_embeddings,
+        **feature_options,
     )
     y_pred = tuned_model.predict(split["X_test"])
     y_proba = tuned_model.predict_proba(split["X_test"]) if hasattr(tuned_model, "predict_proba") else None
@@ -414,14 +443,22 @@ def main(argv: list[str] | None = None) -> int:
 
     # Refit tuned hyperparameters on the full dataset before persisting for production inference
     tuned_model.fit(df["query"].astype(str), df["label"].astype(str))
+    hard = evaluate_hard_queries(tuned_model)
+    if hard.get("n"):
+        print(
+            f"Hard queries: {hard['n_errors']}/{hard['n']} wrong ({hard['error_rate']:.1%}), "
+            f">90%-confident errors={hard['high_confidence_errors']}, brier={hard['brier']}, ece={hard['ece']}"
+        )
     saved_path = save_model_artifact(
         tuned_model,
         model_name=chosen_name,
         metrics={
+            "features": feature_options,
             "tuning": tune_info,
             "held_out_test": {
                 k: v for k, v in test_metrics.items() if k != "classification_report"
             },
+            "hard_queries": hard,
             "train_rows": int(len(df)),
         },
         models_dir=args.models_dir,
