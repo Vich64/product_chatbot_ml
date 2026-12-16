@@ -23,6 +23,11 @@ MODEL_CODE_RE = re.compile(
 COMPARISON_RE = re.compile(r"\b(vs|versus|compare|difference|better|best|worth|under|recommend)\b", re.I)
 PRICE_CUE_RE = re.compile(r"(\$\s?\d+|\bunder\s+\$?\d+|\bbudget\b|\bcheap\b|\bworth\b)", re.I)
 
+# Keeps hyphenated model codes / specs (wh-1000xm5, usb-c, 3-in-1) as single tokens and
+# keeps 1-char parts so "usb-c" is not reduced to "usb". The sklearn default (\b\w\w+\b)
+# splits on hyphens and drops single characters.
+CLASSIFIER_TOKEN_PATTERN: str = r"(?u)[a-z0-9]+(?:-[a-z0-9]+)*"
+
 
 class TextPreprocessorTransformer(BaseEstimator, TransformerMixin):
     """Scikit-learn transformer wrapping the shared preprocess_text function."""
@@ -125,6 +130,7 @@ def build_feature_pipeline(use_embeddings: bool = False) -> FeatureUnion:
                         TfidfVectorizer(
                             max_features=config.TFIDF_WORD_MAX_FEATURES,
                             ngram_range=config.TFIDF_WORD_NGRAM_RANGE,
+                            token_pattern=CLASSIFIER_TOKEN_PATTERN,
                             sublinear_tf=True,
                         ),
                     ),

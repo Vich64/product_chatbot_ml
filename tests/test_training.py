@@ -95,3 +95,13 @@ def test_build_indices_in_memory():
     assert bundle["tfidf_matrix"].shape[0] == 4
     assert bundle["dense_embeddings"].shape[0] == 4
     assert bundle["dense_backend"] in {"svd", "tfidf_dense"}
+
+
+def test_classifier_tfidf_keeps_hyphenated_model_codes():
+    from catalogsearch.preprocessing.features import build_feature_pipeline
+
+    union = build_feature_pipeline()
+    union.fit(["sony wh-1000xm5 headphones", "usb-c 3-in-1 charger", "is it worth it?"])
+    vocab = union.transformer_list[0][1].named_steps["tfidf"].vocabulary_
+    for token in ("wh-1000xm5", "usb-c", "3-in-1"):
+        assert token in vocab
