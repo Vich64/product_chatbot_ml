@@ -88,7 +88,7 @@ class QueryResponse(BaseModel):
     intent: Literal["search", "info"]
     confidence: float
     low_confidence: bool
-    route: Literal["retrieval", "rag"]
+    route: Literal["retrieval", "rag", "hybrid"]  # "hybrid" = low-confidence IR + RAG
     latency_ms: float
     result: list[ProductItem] | ChatResponse
 
