@@ -59,11 +59,23 @@ class QueryMetaFeatureExtractor(BaseEstimator, TransformerMixin):
         "digit_ratio",
     )
 
+    def __init__(self, features: tuple[str, ...] | None = None) -> None:
+        # None keeps every feature; a tuple keeps only those names (used for ablations).
+        self.features = features
+
+    def _selected(self) -> tuple[str, ...]:
+        if self.features is None:
+            return self.FEATURE_NAMES
+        unknown = set(self.features) - set(self.FEATURE_NAMES)
+        if unknown:
+            raise ValueError(f"Unknown meta features: {sorted(unknown)}")
+        return tuple(name for name in self.FEATURE_NAMES if name in self.features)
+
     def fit(self, X: Iterable[str], y: Iterable[str] | None = None) -> "QueryMetaFeatureExtractor":
         return self
 
     def get_feature_names_out(self, input_features: object = None) -> np.ndarray:
-        return np.array(self.FEATURE_NAMES)
+        return np.array(self._selected())
 
     def transform(self, X: Iterable[str]) -> np.ndarray:
         rows: list[list[float]] = []
@@ -92,7 +104,20 @@ class QueryMetaFeatureExtractor(BaseEstimator, TransformerMixin):
                     float(digit_chars) / float(max(len(text), 1)),
                 ]
             )
-        return np.asarray(rows, dtype=np.float64)
+        matrix = np.asarray(rows, dtype=np.float64).reshape(-1, len(self.FEATURE_NAMES))
+        keep = [self.FEATURE_NAMES.index(name) for name in self._selected()]
+        return matrix[:, keep]
+
+
+# Surface-form signals the v0.1.0 model over-relied on ("?" => info, short => search).
+SHORTCUT_META_FEATURES: tuple[str, ...] = ("char_len", "word_count", "has_question_mark", "digit_ratio")
+META_FEATURE_SETS: dict[str, tuple[str, ...] | None] = {
+    "all": None,
+    "no_shortcuts": tuple(
+        name for name in QueryMetaFeatureExtractor.FEATURE_NAMES if name not in SHORTCUT_META_FEATURES
+    ),
+    "none": (),
+}
 
 
 class _LazyEmbeddingTransformer(BaseEstimator, TransformerMixin):
@@ -174,11 +199,17 @@ EMBEDDING_BACKENDS: dict[str, type[_LazyEmbeddingTransformer]] = {
 def build_feature_pipeline(
     use_embeddings: bool = False,
     embedding_backend: str = "fastembed",
+    meta_features: str = "all",
 ) -> FeatureUnion:
     """Build combined TF-IDF (word + char n-grams) + linguistic metadata feature union.
 
     ``embedding_backend`` is ``"fastembed"`` (ONNX, default) or ``"sentence_transformers"``.
+    ``meta_features`` picks a set from ``META_FEATURE_SETS``: ``"all"``, ``"no_shortcuts"``
+    (drops length / "?" / digit-ratio signals) or ``"none"``.
     """
+    if meta_features not in META_FEATURE_SETS:
+        raise ValueError(f"Unknown meta_features '{meta_features}'. Expected one of {sorted(META_FEATURE_SETS)}.")
+    meta_selection = META_FEATURE_SETS[meta_features]
     transformers: list[tuple[str, BaseEstimator]] = [
         (
             "word_tfidf",
@@ -207,16 +238,19 @@ def build_feature_pipeline(
                 sublinear_tf=True,
             ),
         ),
-        (
-            "meta",
-            Pipeline(
-                [
-                    ("extract", QueryMetaFeatureExtractor()),
-                    ("scale", StandardScaler()),
-                ]
-            ),
-        ),
     ]
+    if meta_selection != ():
+        transformers.append(
+            (
+                "meta",
+                Pipeline(
+                    [
+                        ("extract", QueryMetaFeatureExtractor(features=meta_selection)),
+                        ("scale", StandardScaler()),
+                    ]
+                ),
+            )
+        )
 
     if use_embeddings:
         if embedding_backend not in EMBEDDING_BACKENDS:

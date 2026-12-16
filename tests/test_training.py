@@ -117,3 +117,21 @@ def test_embedding_transformer_does_not_pickle_model_weights():
     restored = pickle.loads(pickle.dumps(transformer))
     assert restored._model is None
     assert restored.model_name == transformer.model_name
+
+
+def test_meta_feature_sets_for_ablation():
+    from catalogsearch.preprocessing.features import (
+        SHORTCUT_META_FEATURES,
+        QueryMetaFeatureExtractor,
+        build_feature_pipeline,
+    )
+
+    full = QueryMetaFeatureExtractor().transform(["is 16gb ram enough?"])
+    assert full.shape == (1, len(QueryMetaFeatureExtractor.FEATURE_NAMES))
+
+    no_shortcuts = build_feature_pipeline(meta_features="no_shortcuts")
+    meta = dict(no_shortcuts.transformer_list)["meta"].named_steps["extract"]
+    assert not set(SHORTCUT_META_FEATURES) & set(meta.get_feature_names_out())
+
+    names = [name for name, _ in build_feature_pipeline(meta_features="none").transformer_list]
+    assert "meta" not in names
