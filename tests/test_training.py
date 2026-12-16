@@ -155,3 +155,82 @@ def test_predict_returns_full_class_probabilities():
     assert len(batch) == 3
     assert batch[1]["probabilities"] == {"search": 0.5, "info": 0.5}
     assert service.predict_proba(["airpods pro 2"]).shape == (1, 2)
+
+
+# ---------------------------------------------------------------------------
+# Hard-query regression tests (v0.1.0 failed 41-46% of these)
+# ---------------------------------------------------------------------------
+HARD_QUERY_MAX_ERROR_RATE = 0.15
+
+
+def _normalize(text: str) -> str:
+    import re
+
+    return re.sub(r"[^a-z0-9$]+", " ", str(text).lower()).strip()
+
+
+def test_training_data_is_disjoint_from_benchmark_and_hard_queries():
+    import json
+
+    from catalogsearch import config
+    from catalogsearch.training.train_classifier import HARD_QUERIES_PATH
+
+    train = {_normalize(q) for q in load_intent_dataset()["query"]}
+    benchmark = {
+        _normalize(row["query"])
+        for row in json.loads(config.BENCHMARK_QUERIES_PATH.read_text(encoding="utf-8"))
+    }
+    hard = {_normalize(q) for q in load_intent_dataset(HARD_QUERIES_PATH)["query"]}
+    assert len(train) >= 500
+    assert not train & benchmark
+    assert not train & hard
+
+
+def test_tfidf_classifier_passes_hard_queries():
+    """Embedding-free model (the fallback / CI config) must stay under 15% hard-query error."""
+    from catalogsearch.training.train_classifier import build_classifier_pipeline, evaluate_hard_queries
+
+    df = load_intent_dataset()
+    pipe = build_classifier_pipeline("logistic_regression", meta_features="all", calibrate=True)
+    pipe.fit(df["query"], df["label"])
+    hard = evaluate_hard_queries(pipe)
+
+    assert hard["n"] >= 40
+    assert hard["error_rate"] < HARD_QUERY_MAX_ERROR_RATE, hard["errors"]
+    assert hard["high_confidence_errors"] == 0, hard["errors"]
+
+
+def test_boundary_queries_are_routed_correctly():
+    """Specific shortcut traps: '?' on a search query, no '?' on a short info query."""
+    from catalogsearch.training.train_classifier import build_classifier_pipeline
+
+    df = load_intent_dataset()
+    pipe = build_classifier_pipeline("logistic_regression", meta_features="all", calibrate=True)
+    pipe.fit(df["query"], df["label"])
+    cases = {
+        "do you have the pixel 9?": "search",
+        "show me anker power banks": "search",
+        "laptop": "search",
+        "is 32gb ram overkill": "info",
+        "oled vs mini led": "info",
+    }
+    preds = dict(zip(cases, pipe.predict(list(cases))))
+    assert preds == cases
+
+
+def test_saved_production_model_passes_hard_queries():
+    """The versioned artifact in models/ must meet the <15% hard-query target."""
+    import importlib.util
+
+    import pytest
+
+    from catalogsearch.training.train_classifier import evaluate_hard_queries
+
+    model, meta = load_latest_model()
+    uses_embeddings = meta.get("metrics", {}).get("features", {}).get("use_embeddings", False)
+    if uses_embeddings and importlib.util.find_spec("fastembed") is None:
+        pytest.skip("fastembed not installed")
+
+    hard = evaluate_hard_queries(model)
+    assert hard["error_rate"] < HARD_QUERY_MAX_ERROR_RATE, hard["errors"]
+    assert hard["high_confidence_errors"] == 0, hard["errors"]
