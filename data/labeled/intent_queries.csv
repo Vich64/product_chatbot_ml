@@ -1,7 +1,5 @@
 query,label
-"iPhone 15 Pro Max",search
 "which laptop is best for programming?",info
-"sony wh-1000xm5",search
 "do noise cancelling headphones damage hearing?",info
 "samsung galaxy s24 ultra 256gb",search
 "how many mAh do I need in a power bank for travel?",info
@@ -99,3 +97,446 @@ query,label
 "what should I look for when buying a gaming laptop?",info
 "difference between usb-c pd and quick charge 3.0",info
 "are expensive gan chargers worth the extra money?",info
+"iphone vs samsung",info
+"laptop for coding",info
+"usb-c pd meaning",info
+"gan charger worth it",info
+"phone battery tips",info
+"pixel vs iphone camera",info
+"macbook air vs pro",info
+"how to extend phone battery life",info
+"power bank for international flights",info
+"oled vs amoled",info
+"lcd vs oled for eyes",info
+"ram vs storage difference",info
+"how much ram for gaming",info
+"8gb vs 16gb ram",info
+"ddr4 vs ddr5",info
+"nvme vs sata ssd",info
+"is 256gb enough for a phone",info
+"128gb enough for students",info
+"laptop for video editing",info
+"laptop for college students",info
+"headphones for gym",info
+"earbuds for small ears",info
+"headphones for kids safe volume",info
+"over ear vs in ear",info
+"open back vs closed back headphones",info
+"anc vs passive noise isolation",info
+"ldac vs aac codec",info
+"aptx meaning",info
+"bluetooth range explained",info
+"latency on wireless earbuds",info
+"are wireless earbuds bad for health",info
+"wireless charging slow",info
+"qi2 vs magsafe",info
+"magsafe explained",info
+"gan charger meaning",info
+"gan vs silicon charger",info
+"how many watts for iphone fast charging",info
+"20w vs 30w charger",info
+"charger wattage too high safe",info
+"can i use a laptop charger for my phone",info
+"pd 3.0 vs pd 3.1",info
+"pps charging explained",info
+"super fast charging samsung explained",info
+"usb-c cable types explained",info
+"thunderbolt vs usb4",info
+"mah vs wh",info
+"power bank capacity vs real output",info
+"how many charges from 10000mah",info
+"power bank airline limit",info
+"power bank lifespan",info
+"leaving power bank plugged in",info
+"power bank for camping",info
+"solar power bank worth it",info
+"gaming laptop vs desktop",info
+"prebuilt vs custom pc",info
+"mini pc for office work",info
+"mini pc vs laptop",info
+"desktop for streaming",info
+"pc for machine learning",info
+"gpu for deep learning",info
+"rtx 4060 vs 4070",info
+"rtx vs radeon",info
+"intel vs amd laptop",info
+"apple silicon vs intel",info
+"m2 vs m3 macbook",info
+"chromebook vs windows laptop",info
+"laptop screen size for travel",info
+"laptop weight for commuting",info
+"laptop battery health tips",info
+"laptop overheating fix",info
+"laptop fan noise normal",info
+"why is my phone charging slowly",info
+"phone getting hot while charging",info
+"battery percentage dropping fast",info
+"android vs ios privacy",info
+"android or iphone for elderly",info
+"phone for seniors",info
+"phone for photography",info
+"phone with best battery life",info
+"phone for gaming",info
+"flagship vs midrange phone",info
+"refurbished phone worth it",info
+"foldable phone durability",info
+"120hz vs 60hz phone",info
+"5g worth it",info
+"esim explained",info
+"ip68 meaning",info
+"water resistant vs waterproof",info
+"screen protector needed",info
+"phone case needed",info
+"best laptop for engineering students",info
+"best headphones for travel",info
+"best charger for macbook air",info
+"best power bank for iphone",info
+"best gaming pc for beginners",info
+"best phone under 300",info
+"best earbuds for calls",info
+"best laptop brand reliability",info
+"top rated noise cancelling headphones",info
+"recommend a laptop for my mom",info
+"recommend earbuds for running",info
+"suggest a phone for a teenager",info
+"which phone should i buy",info
+"which laptop for architecture",info
+"which earbuds have best mic",info
+"which charger is safe for iphone",info
+"which power bank for macbook",info
+"help me choose a laptop",info
+"help choosing headphones",info
+"pros and cons of gaming laptops",info
+"pros and cons of foldable phones",info
+"is a gaming laptop good for school",info
+"are cheap chargers dangerous",info
+"are refurbished laptops reliable",info
+"does fast charging damage battery",info
+"does wireless charging reduce battery life",info
+"do i need a 4k laptop",info
+"should i upgrade my phone",info
+"when to replace laptop battery",info
+"how long should a phone last",info
+"how to choose a power bank",info
+"how to pick a charger",info
+"how to connect bluetooth headphones",info
+"how to reset airpods",info
+"what does mah mean",info
+"what is a gan charger",info
+"what is anc",info
+"what is hdr",info
+"what does tws mean",info
+"do you have iphone 15 pro max?",search
+"show me macbook pro m3",search
+"cheap usb-c charger under $20",search
+"do you have the galaxy s24?",search
+"do you sell anker chargers?",search
+"do you carry sony headphones?",search
+"have you got any gaming laptops?",search
+"any iphone 13 available?",search
+"is the pixel 8a available?",search
+"is the macbook air m2 in stock",search
+"can i buy airpods max here?",search
+"can you show me dell laptops?",search
+"could you show me jbl earbuds",search
+"show me power banks",search
+"show me 20000mah power banks",search
+"show me gaming pcs under $1500",search
+"show me the cheapest iphone",search
+"show me samsung phones",search
+"show me lenovo legion laptops",search
+"show me ugreen chargers",search
+"show me wireless chargers",search
+"show me bose headphones",search
+"list all asus laptops",search
+"list phones under $400",search
+"find me a 100w gan charger",search
+"find a power bank with usb-c pd",search
+"find hp pavilion laptops",search
+"find oneplus 12",search
+"search for razer blade 15",search
+"search galaxy buds 2 pro",search
+"looking for iphone 15 128gb",search
+"looking for a gaming pc with rtx 4070",search
+"looking for anker 737 power bank",search
+"looking for sony wf-1000xm4",search
+"looking for noise cancelling headphones",search
+"looking for a cheap laptop",search
+"looking for a mini pc",search
+"i want a samsung galaxy z flip 5",search
+"i want to buy airpods pro",search
+"i want a 65w charger for my laptop",search
+"i want headphones with anc",search
+"i need a usb-c to lightning cable",search
+"i need a new phone charger",search
+"i need a 30000mah power bank",search
+"i need a laptop under $600",search
+"i'm looking for a macbook air 15 inch",search
+"im looking for beats fit pro",search
+"need iphone 15 pro case",search
+"need a 140w usb-c charger",search
+"get me the cheapest power bank",search
+"give me laptops with 32gb ram",search
+"let me see pixel 8 pro",search
+"let me see gaming headsets",search
+"what iphones do you have?",search
+"what laptops do you sell?",search
+"what power banks do you have?",search
+"what headphones are in stock?",search
+"what samsung phones are available?",search
+"which macbooks do you have in stock?",search
+"are there any rtx 4090 pcs?",search
+"are there any 45w samsung chargers?",search
+"are airpods 3 available?",search
+"got any cheap earbuds?",search
+"got iphone 14 pro?",search
+"anything from anker?",search
+"anything under $50 in headphones?",search
+"any deals on laptops?",search
+"any discounts on iphone 15?",search
+"any sony headphones on sale?",search
+"how much is the iphone 15?",search
+"how much is a macbook air m3?",search
+"how much does the galaxy s24 ultra cost",search
+"price of pixel 8",search
+"price of sony wh-1000xm4",search
+"price of anker 20000mah power bank",search
+"iphone 15 price",search
+"galaxy s23 fe price",search
+"macbook pro 14 price",search
+"cheap phones under $200",search
+"laptops under $800",search
+"headphones under $100",search
+"power bank under $25",search
+"chargers under $15",search
+"gaming laptop between $1000 and $1500",search
+"phones between $300 and $500",search
+"budget gaming pc",search
+"budget android phone",search
+"affordable wireless earbuds",search
+"cheapest 65w charger",search
+"most expensive gaming laptop",search
+"newest iphone",search
+"latest samsung galaxy",search
+"new macbook pro",search
+"iphone 15 pro max 256gb blue titanium",search
+"galaxy s24 ultra 512gb titanium black",search
+"macbook air m3 16gb 512gb",search
+"dell xps 13 i7 16gb",search
+"asus zenbook 14 oled",search
+"acer nitro 5 rtx 3050",search
+"msi katana 15",search
+"lenovo ideapad slim 5",search
+"hp spectre x360",search
+"surface laptop 5",search
+"galaxy tab",search
+"sony wh-ch720n",search
+"sennheiser momentum 4",search
+"anker soundcore liberty 4",search
+"nothing ear 2",search
+"jabra elite 85t",search
+"apple 20w usb-c power adapter",search
+"samsung 25w super fast charger",search
+"ugreen nexode 100w",search
+"belkin magsafe charger",search
+"mophie power bank",search
+"xiaomi 20000mah power bank",search
+"baseus 65w power bank",search
+"laptop",search
+"laptops",search
+"headphones",search
+"power bank",search
+"powerbank",search
+"charger",search
+"phones",search
+"smartphone",search
+"iphone",search
+"samsung",search
+"macbook",search
+"gaming pc",search
+"desktop pc",search
+"mini pc",search
+"gaming laptop",search
+"wireless earbuds",search
+"airpods",search
+"headset",search
+"earphones",search
+"wall charger",search
+"car charger",search
+"wireless charger",search
+"usb-c charger",search
+"magsafe power bank",search
+"portable charger",search
+"usb-c cable",search
+"lightning cable",search
+"android phone",search
+"ultrabook",search
+"2-in-1 laptop",search
+"workstation laptop",search
+"all in one pc",search
+"over-ear headphones",search
+"bluetooth headphones",search
+"noise cancelling earbuds",search
+"gan charger",search
+"3-in-1 wireless charger",search
+"iphone 15",search
+"iphone 13 mini",search
+"galaxy s24",search
+"galaxy a15",search
+"pixel 7a",search
+"oneplus nord",search
+"redmi 13c",search
+"oppo reno 11",search
+"vivo v30",search
+"realme 12 pro",search
+"macbook pro m3 max",search
+"thinkpad t14",search
+"rog strix g16",search
+"legion 5 pro",search
+"predator helios 16",search
+"alienware m18",search
+"omen 16",search
+"mac mini m2",search
+"imac 24",search
+"intel nuc",search
+"beelink mini pc",search
+"wh-1000xm5 black",search
+"wf-1000xm5",search
+"qc45",search
+"airpods pro 2nd gen",search
+"galaxy buds fe",search
+"soundcore q30",search
+"anker 735 charger",search
+"anker 313 power bank",search
+"65w gan",search
+"45w pd charger",search
+"10000mah power bank",search
+"20000mah 22.5w power bank",search
+"usb-c pd 100w power bank",search
+"iphne 15",search
+"iphon 14 pro",search
+"samsun galaxy s24",search
+"galxy s23",search
+"pixle 8",search
+"macbok pro",search
+"mac book air",search
+"lenvo legion",search
+"del xps",search
+"asus rogg",search
+"hedphones",search
+"headphons sony",search
+"earbud",search
+"airpod pro",search
+"powerbank 20000",search
+"power bnk anker",search
+"chager usb c",search
+"charjer 65w",search
+"lapto gaming",search
+"gamin pc",search
+"sony wh1000xm5",search
+"wh1000xm4",search
+"usbc charger",search
+"usb c 65w",search
+"type c charger",search
+"iphone15 pro",search
+"s24ultra",search
+"m3 macbook air",search
+"rtx4070 laptop",search
+"galaxy s24 vs iphone 15",info
+"pixel 8 vs galaxy s23",info
+"iphone 15 vs 15 pro worth the upgrade",info
+"macbook air m3 vs dell xps 13",info
+"wh-1000xm5 vs bose qc ultra",info
+"airpods pro 2 vs galaxy buds 2 pro",info
+"anker 737 vs ugreen 100w",info
+"rtx 4060 laptop good enough for 1440p",info
+"is the iphone 15 worth it",info
+"is macbook air m2 still worth buying",info
+"is the galaxy s23 fe good",info
+"is the pixel 8a worth it over pixel 8",info
+"is sony wh-1000xm4 still good",info
+"is a 20000mah power bank allowed on planes",info
+"is a 65w charger enough for a gaming laptop",info
+"is 512gb enough for a laptop",info
+"is it bad to use a 100w charger on a phone",info
+"is $50 enough for decent earbuds",info
+"is $700 enough for a gaming pc",info
+"can my iphone use a samsung charger",info
+"can i charge a macbook with a phone charger",info
+"can airpods connect to android",info
+"can a mini pc run games",info
+"can i upgrade ram on macbook",info
+"will a usb-c charger work with my laptop",info
+"will 8gb ram be enough in 2025",info
+"does the iphone 15 support 30w charging",info
+"does magsafe work with a case",info
+"does the galaxy s24 come with a charger",info
+"does the pixel 8 have wireless charging",info
+"do i need a case for iphone 15 pro",info
+"do gaming laptops last long",info
+"do earbuds cause ear infections",info
+"do power banks lose charge when not used",info
+"why is my power bank not charging my phone",info
+"why do airpods disconnect",info
+"why does my phone battery drain overnight",info
+"why is my laptop so slow",info
+"why are gaming laptops so heavy",info
+"how do noise cancelling headphones work",info
+"how does gan technology work",info
+"how does wireless charging work",info
+"how do i check battery health on iphone",info
+"how to calibrate laptop battery",info
+"how to choose headphones for music production",info
+"how to tell if a charger is fake",info
+"how much should i spend on a laptop",info
+"how much battery does anc use",info
+"how many years do airpods last",info
+"how long to charge a 20000mah power bank",info
+"what is the best laptop for a programmer on a budget",info
+"what laptop specs do i need for data science",info
+"what phone has the best camera under $500",info
+"what earbuds are good for sleeping",info
+"what power bank can charge a macbook pro",info
+"what does 65w mean on a charger",info
+"what is the difference between pd and pps",info
+"what is thermal throttling",info
+"what is a good refresh rate for a gaming laptop",info
+"what is the best budget gaming pc build",info
+"which is better ssd or emmc",info
+"which is better for students ipad or laptop",info
+"which is better anker or baseus",info
+"which headphones have the best noise cancelling",info
+"which charger does iphone 15 need",info
+"which gaming laptop has the best cooling",info
+"should i buy iphone 15 or wait for 16",info
+"should i buy a refurbished macbook",info
+"should i get airpods or galaxy buds for android",info
+"should i get 16gb or 32gb for video editing",info
+"worth upgrading from iphone 12 to 15",info
+"worth buying a gaming pc in 2024",info
+"good laptop for graphic design",info
+"good earbuds for working out",info
+"good phone for battery life",info
+"good power bank for travel",info
+"safe to leave laptop plugged in all the time",info
+"safe to use phone in the rain",info
+"tips for buying a used phone",info
+"things to check before buying a laptop",info
+"explain usb-c power delivery",info
+"explain the difference between i5 and ryzen 5",info
+"compare macbook air and surface laptop",info
+"compare pixel and samsung cameras",info
+"comparison of budget earbuds",info
+"difference between airpods 3 and airpods pro",info
+"differences between gaming and office laptops",info
+"advantages of oled laptops",info
+"disadvantages of wireless earbuds",info
+"battery life of macbook air m3",info
+"lifespan of a lithium ion battery",info
+"recommended laptop specs for students",info
+"recomend a gaming laptop",info
+"whats the best phone rn",info
+"wich laptop is good for coding",info
+"shoud i buy airpods",info
+"diffrence between oled and lcd",info
+"hw to clean laptop keyboard",info

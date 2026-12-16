@@ -37,6 +37,7 @@ LATEST_MODEL_POINTER: Path = MODELS_DIR / "latest.json"
 
 LOGS_DIR: Path = ROOT_DIR / "logs"
 QUERY_LOG_PATH: Path = LOGS_DIR / "query_logs.jsonl"
+LOCAL_AUTH_DB_PATH: Path = LOGS_DIR / "catalogsearch_auth.db"
 EVALUATION_REPORT_PATH: Path = PROCESSED_DATA_DIR / "evaluation_report.json"
 
 # ---------------------------------------------------------------------------
@@ -51,9 +52,18 @@ OLLAMA_HOST: str = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "llama3.2")
 LLM_TIMEOUT_SECONDS: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "15.0"))
 
-# Backend API / CORS settings (for separate frontend repo)
+# Backend API, CORS, security, JWT auth & rate-limit settings
 API_HOST: str = os.getenv("API_HOST", "0.0.0.0")
 API_PORT: int = int(os.getenv("API_PORT", "8000"))
+ADMIN_API_KEY: str = os.getenv("ADMIN_API_KEY", "")
+JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "")
+ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+REFRESH_TOKEN_EXPIRE_DAYS: int = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
+AUTH_RATE_LIMIT_REQUESTS: int = int(os.getenv("AUTH_RATE_LIMIT_REQUESTS", "15"))
+AUTH_RATE_LIMIT_WINDOW_SECONDS: int = int(os.getenv("AUTH_RATE_LIMIT_WINDOW_SECONDS", "60"))
+CHAT_HISTORY_CONTEXT_TURNS: int = int(os.getenv("CHAT_HISTORY_CONTEXT_TURNS", "10"))
+RATE_LIMIT_REQUESTS: int = int(os.getenv("RATE_LIMIT_REQUESTS", "60"))
+RATE_LIMIT_WINDOW_SECONDS: int = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
 _RAW_CORS_ORIGINS: str = os.getenv(
     "CORS_ORIGINS",
     "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173",
@@ -163,6 +173,8 @@ TFIDF_WORD_NGRAM_RANGE: tuple[int, int] = (1, 2)
 TFIDF_CHAR_MAX_FEATURES: int = 3000
 TFIDF_CHAR_NGRAM_RANGE: tuple[int, int] = (3, 5)
 EMBEDDING_MODEL_NAME: str = "all-MiniLM-L6-v2"
+# ONNX model used by the classifier's optional fastembed feature (no PyTorch dependency)
+CLASSIFIER_FASTEMBED_MODEL: str = "BAAI/bge-small-en-v1.5"
 
 CONFIDENCE_THRESHOLD: float = 0.60
 LOW_CONFIDENCE_THRESHOLD: float = 0.70
@@ -192,6 +204,11 @@ DRIFT_INTENT_SHIFT_THRESHOLD: float = 0.15
 DRIFT_CONFIDENCE_DROP_THRESHOLD: float = 0.10
 DRIFT_LOW_CONFIDENCE_RATE_THRESHOLD: float = 0.25
 MIN_LOGS_FOR_DRIFT: int = 10
+DRIFT_WINDOW_DAYS: int = int(os.getenv("DRIFT_WINDOW_DAYS", "7"))
+DRIFT_WINDOW_MAX_QUERIES: int = int(os.getenv("DRIFT_WINDOW_MAX_QUERIES", "200"))
+DRIFT_EXCLUDED_SESSION_PREFIXES: tuple[str, ...] = ("demo-session-",)
+DRIFT_STATISTICAL_ALPHA: float = float(os.getenv("DRIFT_STATISTICAL_ALPHA", "0.05"))
+DRIFT_PSI_THRESHOLD: float = float(os.getenv("DRIFT_PSI_THRESHOLD", "0.20"))
 
 
 def ensure_directories() -> None:

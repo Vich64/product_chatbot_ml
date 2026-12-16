@@ -4,6 +4,9 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .env
+.zed
+context.md
+ilectronic/
 
 data/raw/*
 !data/raw/.gitkeep
@@ -15,4 +18,6 @@ models/*
 !models/latest.json
 !models/intent_classifier_logistic_regression_20261202T063005Z.joblib
 !models/intent_classifier_logistic_regression_20261202T063005Z.json
+!models/intent_classifier_svm_20261216T134116Z.joblib
+!models/intent_classifier_svm_20261216T134116Z.json
 logs/

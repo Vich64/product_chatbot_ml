@@ -3,14 +3,33 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import json
 import logging
+import math
 from pathlib import Path
 from typing import Any
 
 from catalogsearch import config
 
 logger = logging.getLogger(__name__)
+
+
+def _safe_float(value: Any) -> float | None:
+    """Parse a finite float or return None for missing/NaN/Inf values."""
+    if value is None or value == "":
+        return None
+    try:
+        if isinstance(value, str):
+            cleaned = value.strip().replace("$", "").replace(",", "")
+            if not cleaned:
+                return None
+            num = float(cleaned)
+        else:
+            num = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(num) or math.isinf(num) else num
 
 
 def load_raw_products(
@@ -56,22 +75,38 @@ def _to_db_row(record: dict[str, Any]) -> tuple[Any, ...]:
         features = []
     features = [str(item) for item in features if item is not None]
 
-    price = record.get("price")
-    rating = record.get("rating")
+    price = _safe_float(record.get("price"))
+    rating = _safe_float(record.get("rating"))
     return (
         str(record["product_id"]),
         str(record.get("title") or "").strip() or "Untitled",
         str(record.get("description") or "").strip(),
         (str(record.get("brand") or "").strip() or None),
         str(record.get("category") or "other").strip(),
-        float(price) if price is not None and price != "" else None,
+        price,
         json.dumps(specs, ensure_ascii=False),
         features,
         record.get("image_url") or None,
         record.get("source_url") or None,
-        float(rating) if rating is not None and rating != "" else None,
+        rating,
         str(record.get("source") or "unknown").strip(),
     )
+
+
+def init_database_schema(
+    database_url: str | None = None,
+    schema_path: Path = config.DB_SCHEMA_PATH,
+) -> None:
+    """Connect to PostgreSQL and apply db/schema.sql idempotently."""
+    db_url = (database_url if database_url is not None else config.DATABASE_URL).strip()
+    if not db_url:
+        raise ValueError(
+            "DATABASE_URL is not set. Copy .env.example to .env and configure DATABASE_URL."
+        )
+    import psycopg2
+
+    with closing(psycopg2.connect(db_url)) as conn:
+        apply_schema(conn, schema_path=schema_path)
 
 
 def upsert_products_to_postgres(
@@ -111,7 +146,7 @@ def upsert_products_to_postgres(
 
     rows = [_to_db_row(rec) for rec in products]
     written = 0
-    with psycopg2.connect(db_url) as conn:
+    with closing(psycopg2.connect(db_url)) as conn:
         apply_schema(conn, schema_path=schema_path)
         with conn.cursor() as cur:
             for start in range(0, len(rows), batch_size):
@@ -137,7 +172,20 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Validate and count records without connecting to PostgreSQL.",
     )
+    parser.add_argument(
+        "--init-schema",
+        action="store_true",
+        help="Apply db/schema.sql (products, query_logs, feedback_labels) and exit.",
+    )
     args = parser.parse_args(argv)
+
+    if args.init_schema:
+        if not config.DATABASE_URL:
+            print("DATABASE_URL is not configured in .env; cannot apply schema.")
+            return 1
+        init_database_schema()
+        print(f"Applied database schema from {config.DB_SCHEMA_PATH}.")
+        return 0
 
     products = load_raw_products(path=args.input, limit=args.limit)
     print(f"Loaded {len(products):,} raw product records from {args.input}")

@@ -1,0 +1,56 @@
+{
+  "model_file": "intent_classifier_svm_20261216T134116Z.joblib",
+  "model_name": "svm",
+  "created_at_utc": "20261216T134116Z",
+  "classes": [
+    "info",
+    "search"
+  ],
+  "metrics": {
+    "features": {
+      "use_embeddings": true,
+      "meta_features": "none",
+      "calibrate": true
+    },
+    "tuning": {
+      "model_name": "svm",
+      "best_params": {
+        "C": 1.0
+      },
+      "best_cv_f1_macro": 0.9753
+    },
+    "held_out_test": {
+      "accuracy": 0.9485,
+      "precision_macro": 0.9488,
+      "recall_macro": 0.9491,
+      "f1_macro": 0.9485,
+      "f1_search": 0.9481,
+      "f1_info": 0.9489,
+      "roc_auc": 0.9978,
+      "labels": [
+        "search",
+        "info"
+      ],
+      "confusion_matrix": [
+        [
+          64,
+          2
+        ],
+        [
+          5,
+          65
+        ]
+      ]
+    },
+    "hard_queries": {
+      "n": 46,
+      "n_errors": 0,
+      "error_rate": 0.0,
+      "high_confidence_errors": 0,
+      "brier": 0.0096,
+      "ece": 0.0523,
+      "errors": []
+    },
+    "train_rows": 541
+  }
+}
