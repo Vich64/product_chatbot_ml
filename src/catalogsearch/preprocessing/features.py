@@ -63,13 +63,19 @@ class QueryMetaFeatureExtractor(BaseEstimator, TransformerMixin):
         # None keeps every feature; a tuple keeps only those names (used for ablations).
         self.features = features
 
+    def __setstate__(self, state: dict) -> None:
+        # Models pickled before `features` existed (v0.1.0) used every feature.
+        state.setdefault("features", None)
+        self.__dict__.update(state)
+
     def _selected(self) -> tuple[str, ...]:
-        if self.features is None:
+        features = getattr(self, "features", None)
+        if features is None:
             return self.FEATURE_NAMES
-        unknown = set(self.features) - set(self.FEATURE_NAMES)
+        unknown = set(features) - set(self.FEATURE_NAMES)
         if unknown:
             raise ValueError(f"Unknown meta features: {sorted(unknown)}")
-        return tuple(name for name in self.FEATURE_NAMES if name in self.features)
+        return tuple(name for name in self.FEATURE_NAMES if name in features)
 
     def fit(self, X: Iterable[str], y: Iterable[str] | None = None) -> "QueryMetaFeatureExtractor":
         return self
