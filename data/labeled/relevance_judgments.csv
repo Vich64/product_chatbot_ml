@@ -1,33 +1,978 @@
 query_id,query,product_id,relevance
-1,wireless noise cancelling headphones,angkor_meas:15619,3
-1,wireless noise cancelling headphones,angkor_meas:17325,3
-1,wireless noise cancelling headphones,amazon:B071RBLY8S,3
-1,wireless noise cancelling headphones,amazon:B00840RRPE,2
-1,wireless noise cancelling headphones,amazon:B00M95KNJW,1
-1,wireless noise cancelling headphones,alibaba:1601379474744,0
-2,iphone 15 pro max,amazon_web:B0CMZ4FQL4,3
-2,iphone 15 pro max,amazon_web:B0CMYXFK3R,2
-2,iphone 15 pro max,amazon_web:B0CMPMTL69,2
-2,iphone 15 pro max,amazon:B0BY5V8P24,1
-2,iphone 15 pro max,angkor_meas:15619,0
-3,65w usb-c gan charger,alibaba:1601379474744,3
-3,65w usb-c gan charger,alibaba:1601767388916,3
-3,65w usb-c gan charger,alibaba:1601379433501,2
-3,65w usb-c gan charger,alibaba:1601256455484,2
-3,65w usb-c gan charger,amazon:B00GVNHV84,0
-4,gaming laptop rtx 4060,ptc_computer:2954,3
-4,gaming laptop rtx 4060,amazon:B07SXTTW96,2
-4,gaming laptop rtx 4060,amazon:B07V7K96MY,2
-4,gaming laptop rtx 4060,amazon:B083ZL5DMH,2
-4,gaming laptop rtx 4060,amazon:B089YDSXYH,1
-4,gaming laptop rtx 4060,amazon_web:B0CMZ4FQL4,0
-5,20000mah power bank 65w,alibaba:11000037737453,3
-5,20000mah power bank 65w,alibaba:11000037774125,3
-5,20000mah power bank 65w,alibaba:1601225439021,3
-5,20000mah power bank 65w,alibaba:1600228423848,2
-5,20000mah power bank 65w,amazon:B00840RRPE,0
-6,sony wh-1000xm5,angkor_meas:15619,3
-6,sony wh-1000xm5,angkor_meas:17325,2
-6,sony wh-1000xm5,angkor_meas:27905,2
-6,sony wh-1000xm5,amazon:B073M5JCQ2,1
-6,sony wh-1000xm5,alibaba:11000037737453,0
+1,iphone 15 pro max,amazon_web:B0CMZ4FQL4,3
+1,iphone 15 pro max,angkor_meas:23284,3
+1,iphone 15 pro max,amazon:B08PNTRC2Y,2
+1,iphone 15 pro max,amazon_web:B0BN9P1GXC,2
+1,iphone 15 pro max,amazon_web:B0CMPMTL69,2
+1,iphone 15 pro max,amazon_web:B0CMSYHFCF,2
+1,iphone 15 pro max,amazon_web:B0CMYXFK3R,2
+1,iphone 15 pro max,amazon_web:B0DHJ896RY,2
+1,iphone 15 pro max,amazon_web:B0FTC2PRVZ,2
+1,iphone 15 pro max,angkor_meas:15117,2
+1,iphone 15 pro max,angkor_meas:14531,0
+1,iphone 15 pro max,angkor_meas:14580,0
+1,iphone 15 pro max,angkor_meas:15179,0
+1,iphone 15 pro max,angkor_meas:16908,0
+1,iphone 15 pro max,angkor_meas:16975,0
+1,iphone 15 pro max,angkor_meas:17246,0
+1,iphone 15 pro max,angkor_meas:17255,0
+1,iphone 15 pro max,angkor_meas:19563,0
+1,iphone 15 pro max,angkor_meas:19568,0
+1,iphone 15 pro max,angkor_meas:19615,0
+1,iphone 15 pro max,angkor_meas:19656,0
+1,iphone 15 pro max,angkor_meas:20576,0
+2,samsung galaxy s24,amazon_web:B0D122P523,3
+2,samsung galaxy s24,amazon_web:B0D2WHVWXQ,3
+2,samsung galaxy s24,amazon_web:B0D364RMMP,3
+2,samsung galaxy s24,angkor_meas:16742,0
+2,samsung galaxy s24,angkor_meas:16745,0
+2,samsung galaxy s24,angkor_meas:16986,0
+2,samsung galaxy s24,angkor_meas:16988,0
+2,samsung galaxy s24,angkor_meas:17061,0
+2,samsung galaxy s24,angkor_meas:17071,0
+2,samsung galaxy s24,angkor_meas:18721,0
+2,samsung galaxy s24,angkor_meas:22649,0
+2,samsung galaxy s24,angkor_meas:28522,0
+2,samsung galaxy s24,angkor_meas:28525,0
+3,google pixel phone,amazon:B07L6QY1TJ,3
+3,google pixel phone,amazon:B07MVNFHN2,3
+3,google pixel phone,amazon:B0884ZX4CX,3
+3,google pixel phone,amazon:B08JR6Y1KJ,3
+3,google pixel phone,amazon:B097J2VKNB,3
+3,google pixel phone,amazon:B09BG38XJP,3
+3,google pixel phone,amazon_web:B0CF7D27XD,3
+3,google pixel phone,amazon_web:B0FFTRPM4K,3
+3,google pixel phone,amazon_web:B0GHRHXVN1,3
+3,google pixel phone,amazon_web:B0H83856CL,3
+3,google pixel phone,angkor_meas:24631,3
+3,google pixel phone,angkor_meas:30619,3
+3,google pixel phone,amazon:B0B6PV17MC,0
+3,google pixel phone,angkor_meas:19337,0
+3,google pixel phone,angkor_meas:19341,0
+3,google pixel phone,angkor_meas:19971,0
+3,google pixel phone,angkor_meas:19973,0
+3,google pixel phone,angkor_meas:23485,0
+3,google pixel phone,angkor_meas:23487,0
+3,google pixel phone,angkor_meas:23558,0
+3,google pixel phone,angkor_meas:25310,0
+3,google pixel phone,angkor_meas:27592,0
+3,google pixel phone,angkor_meas:27594,0
+3,google pixel phone,angkor_meas:30909,0
+3,google pixel phone,angkor_meas:30911,0
+3,google pixel phone,angkor_meas:30913,0
+4,cheap android phone under $150,amazon:B01N6NTIRH,3
+4,cheap android phone under $150,amazon:B071DH5Y5P,3
+4,cheap android phone under $150,amazon:B07MVNFHN2,3
+4,cheap android phone under $150,amazon:B07VQKZVCJ,3
+4,cheap android phone under $150,amazon:B088X48S7L,3
+4,cheap android phone under $150,amazon:B09R6YM592,3
+4,cheap android phone under $150,amazon:B09SZRGR28,3
+4,cheap android phone under $150,amazon:B09WYN3TK7,3
+4,cheap android phone under $150,amazon:B09YMQRNS3,3
+4,cheap android phone under $150,amazon:B0B6153ZY2,3
+4,cheap android phone under $150,amazon:B0B6RW7VLB,3
+4,cheap android phone under $150,amazon:B0B74J524C,3
+4,cheap android phone under $150,amazon:B0BGPFNML1,3
+4,cheap android phone under $150,amazon:B0BQ39H45Z,3
+4,cheap android phone under $150,amazon:B0BQHR1V6D,3
+4,cheap android phone under $150,amazon_in:B09HSKYMB3,3
+4,cheap android phone under $150,amazon_web:B0G4SW3XXP,3
+4,cheap android phone under $150,amazon_web:B071VTYHDQ,2
+4,cheap android phone under $150,angkor_meas:30646,2
+4,cheap android phone under $150,amazon:B0B2ZHVWYW,1
+4,cheap android phone under $150,amazon:B0BGG1ZKSP,1
+4,cheap android phone under $150,amazon_web:B0DLHNSJKJ,1
+4,cheap android phone under $150,amazon_web:B0DNRFGBQ4,1
+4,cheap android phone under $150,amazon_web:B0FFTRPM4K,1
+4,cheap android phone under $150,amazon_web:B0H4LX25CX,1
+4,cheap android phone under $150,amazon_web:B0H69Q5TCX,1
+4,cheap android phone under $150,angkor_meas:23495,1
+4,cheap android phone under $150,alibaba:1601587053810,0
+4,cheap android phone under $150,angkor_meas:26589,0
+4,cheap android phone under $150,angkor_meas:26594,0
+4,cheap android phone under $150,angkor_meas:28168,0
+4,cheap android phone under $150,angkor_meas:29587,0
+4,cheap android phone under $150,angkor_meas:30226,0
+4,cheap android phone under $150,ptc_computer:3469,0
+5,5g smartphone 256gb,amazon:B08JKZFFK1,3
+5,5g smartphone 256gb,amazon:B08NK5PVB5,3
+5,5g smartphone 256gb,amazon:B092SPMKG6,3
+5,5g smartphone 256gb,amazon:B096YJS2HZ,3
+5,5g smartphone 256gb,amazon:B097CJXJ37,3
+5,5g smartphone 256gb,amazon:B09PMHLVTT,3
+5,5g smartphone 256gb,amazon:B09TYDK5CZ,3
+5,5g smartphone 256gb,amazon:B0B529LWQ3,3
+5,5g smartphone 256gb,amazon:B0B8PDLMMS,3
+5,5g smartphone 256gb,amazon_in:B0B3D39RKV,3
+5,5g smartphone 256gb,amazon_web:B0B6D53G2V,3
+5,5g smartphone 256gb,amazon_web:B0C4Q796XC,3
+5,5g smartphone 256gb,amazon_web:B0C544TBQM,3
+5,5g smartphone 256gb,amazon_web:B0DRLMLMVX,3
+5,5g smartphone 256gb,amazon_web:B0DSLVCPQB,3
+5,5g smartphone 256gb,amazon_web:B0DXR5FH9C,3
+5,5g smartphone 256gb,amazon_web:B0F49DQKT8,3
+5,5g smartphone 256gb,angkor_meas:20627,3
+5,5g smartphone 256gb,angkor_meas:22114,3
+5,5g smartphone 256gb,angkor_meas:24798,3
+5,5g smartphone 256gb,angkor_meas:27113,3
+5,5g smartphone 256gb,angkor_meas:27313,3
+5,5g smartphone 256gb,amazon:B0B1KJDM4L,1
+5,5g smartphone 256gb,amazon:B0BRTYD5J2,1
+5,5g smartphone 256gb,amazon_web:B0CF7D27XD,1
+5,5g smartphone 256gb,amazon_web:B0GZJ6N64Y,1
+5,5g smartphone 256gb,angkor_meas:24571,1
+5,5g smartphone 256gb,angkor_meas:25595,1
+6,xiaomi redmi note,amazon:B08C5K14K3,3
+6,xiaomi redmi note,amazon:B09R85BXXN,3
+6,xiaomi redmi note,amazon:B09VB698H9,3
+6,xiaomi redmi note,amazon_in:B09LHYZ3GJ,3
+6,xiaomi redmi note,amazon_in:B09LHZSMRR,3
+6,xiaomi redmi note,amazon_in:B09LJ116B5,3
+6,xiaomi redmi note,amazon_in:B09QS8V5N8,3
+6,xiaomi redmi note,amazon_in:B09QS9X16F,3
+6,xiaomi redmi note,amazon_in:B09QS9X9L8,3
+6,xiaomi redmi note,angkor_meas:15985,3
+6,xiaomi redmi note,angkor_meas:27105,3
+6,xiaomi redmi note,angkor_meas:27109,3
+6,xiaomi redmi note,angkor_meas:27110,3
+6,xiaomi redmi note,angkor_meas:27113,3
+6,xiaomi redmi note,angkor_meas:27117,3
+6,xiaomi redmi note,angkor_meas:27118,3
+6,xiaomi redmi note,angkor_meas:30628,3
+6,xiaomi redmi note,angkor_meas:30632,3
+6,xiaomi redmi note,notebookcheck:1442015,3
+6,xiaomi redmi note,angkor_meas:15983,1
+6,xiaomi redmi note,angkor_meas:19955,1
+6,xiaomi redmi note,angkor_meas:24812,1
+6,xiaomi redmi note,angkor_meas:25225,1
+6,xiaomi redmi note,angkor_meas:28826,1
+6,xiaomi redmi note,angkor_meas:30636,1
+7,mobile phone with big battery,amazon:B08JQJSJJX,3
+7,mobile phone with big battery,amazon:B08NLDT3DD,3
+7,mobile phone with big battery,amazon:B08PFGPGRM,3
+7,mobile phone with big battery,amazon:B0B7BYV6NF,3
+7,mobile phone with big battery,amazon:B0BGZ4P8JT,3
+7,mobile phone with big battery,amazon_web:B0DSC38GS1,3
+7,mobile phone with big battery,amazon_web:B0F5XZSS46,3
+7,mobile phone with big battery,amazon_web:B0G6FQQ8HM,3
+7,mobile phone with big battery,amazon_web:B0GCTHLYWF,3
+7,mobile phone with big battery,amazon_web:B0GF9HX2ZC,3
+7,mobile phone with big battery,amazon_web:B0GMKXW3XL,3
+7,mobile phone with big battery,amazon_web:B0GW9TVHJB,3
+7,mobile phone with big battery,amazon_web:B0HF9B9HQL,3
+7,mobile phone with big battery,amazon_web:B0HF9DM7WT,3
+7,mobile phone with big battery,notebookcheck:1390192,3
+7,mobile phone with big battery,notebookcheck:824202,3
+7,mobile phone with big battery,amazon:B077F17R8H,2
+7,mobile phone with big battery,amazon:B09RGY1DR6,2
+7,mobile phone with big battery,amazon:B09WYN3TK7,2
+7,mobile phone with big battery,amazon:B0B6153ZY2,2
+7,mobile phone with big battery,amazon:B0BG7BNWYN,2
+7,mobile phone with big battery,amazon:B0BGPFNML1,2
+7,mobile phone with big battery,amazon:B0BPP8QTTR,2
+7,mobile phone with big battery,amazon:B0BQ39H45Z,2
+7,mobile phone with big battery,amazon:B0BQHR1V6D,2
+7,mobile phone with big battery,amazon:B0BQYFJ9VM,2
+7,mobile phone with big battery,amazon:B0BWQRJV7T,2
+7,mobile phone with big battery,amazon_web:B0GF3CWJYF,2
+7,mobile phone with big battery,amazon_web:B0GJZXHRCL,2
+7,mobile phone with big battery,alibaba:1600265395726,0
+7,mobile phone with big battery,alibaba:1601513181233,0
+7,mobile phone with big battery,alibaba:1601879737762,0
+7,mobile phone with big battery,amazon:B0BLQ3YHG5,0
+7,mobile phone with big battery,ptc_computer:2029,0
+8,gaming laptop rtx,amazon:B07SXTTW96,3
+8,gaming laptop rtx,amazon:B083ZL5DMH,3
+8,gaming laptop rtx,amazon:B08CGFBSYC,3
+8,gaming laptop rtx,amazon:B08FPXS834,3
+8,gaming laptop rtx,amazon:B08Z7R21ZN,3
+8,gaming laptop rtx,amazon:B0B3HYW8G8,3
+8,gaming laptop rtx,amazon:B0B719QF9J,3
+8,gaming laptop rtx,amazon:B0BJ4YC8FL,3
+8,gaming laptop rtx,amazon:B0BN59Q4M2,3
+8,gaming laptop rtx,amazon:B0BSXC6SRC,3
+8,gaming laptop rtx,amazon:B0BYSLQ78L,3
+8,gaming laptop rtx,amazon:B0C3951T9L,3
+8,gaming laptop rtx,amazon:B08GNSN36J,0
+8,gaming laptop rtx,amazon:B09MV26KK4,0
+8,gaming laptop rtx,amazon:B09WZFB4QB,0
+8,gaming laptop rtx,amazon:B0BGM56T4K,0
+8,gaming laptop rtx,notebookcheck:1106533,0
+8,gaming laptop rtx,notebookcheck:1445346,0
+8,gaming laptop rtx,ptc_computer:2493,0
+9,macbook air,amazon:B07RB74PF8,3
+9,macbook air,amazon:B08157248B,3
+9,macbook air,angkor_meas:14494,0
+9,macbook air,angkor_meas:14495,0
+9,macbook air,angkor_meas:14677,0
+9,macbook air,angkor_meas:15216,0
+9,macbook air,angkor_meas:17887,0
+9,macbook air,angkor_meas:22606,0
+9,macbook air,angkor_meas:22615,0
+9,macbook air,angkor_meas:28065,0
+9,macbook air,angkor_meas:28265,0
+9,macbook air,angkor_meas:29627,0
+9,macbook air,angkor_meas:30850,0
+10,notebook computer 16gb ram,amazon:B07PH4L5JN,3
+10,notebook computer 16gb ram,amazon:B07S31R54B,3
+10,notebook computer 16gb ram,amazon:B07SXTTW96,3
+10,notebook computer 16gb ram,amazon:B087D8N2QZ,3
+10,notebook computer 16gb ram,amazon:B087GCJ76P,3
+10,notebook computer 16gb ram,amazon:B08DC72FBT,3
+10,notebook computer 16gb ram,amazon:B08GNSN36J,3
+10,notebook computer 16gb ram,amazon:B08KTCVLYQ,3
+10,notebook computer 16gb ram,amazon:B08L8HNY4M,3
+10,notebook computer 16gb ram,amazon:B08PW7F1JN,3
+10,notebook computer 16gb ram,amazon:B08YJNH9M8,3
+10,notebook computer 16gb ram,amazon:B0987ZZZ8V,3
+10,notebook computer 16gb ram,amazon:B09HL2RHH3,3
+10,notebook computer 16gb ram,amazon:B09S5H5J4R,3
+10,notebook computer 16gb ram,amazon:B09ZLQTP1J,3
+10,notebook computer 16gb ram,amazon:B0BBND8C1F,3
+10,notebook computer 16gb ram,amazon:B0C15S4STQ,3
+10,notebook computer 16gb ram,amazon:B0C3951T9L,3
+10,notebook computer 16gb ram,amazon:B0C55R5DRF,3
+10,notebook computer 16gb ram,alibaba:1600920087064,0
+10,notebook computer 16gb ram,amazon:B08D4SGBLW,0
+10,notebook computer 16gb ram,amazon_web:B0H9W9ZN26,0
+10,notebook computer 16gb ram,ptc_computer:1749,0
+10,notebook computer 16gb ram,ptc_computer:1829,0
+10,notebook computer 16gb ram,ptc_computer:1882,0
+10,notebook computer 16gb ram,ptc_computer:2242,0
+10,notebook computer 16gb ram,ptc_computer:2246,0
+10,notebook computer 16gb ram,ptc_computer:2293,0
+10,notebook computer 16gb ram,ptc_computer:2294,0
+10,notebook computer 16gb ram,ptc_computer:2295,0
+10,notebook computer 16gb ram,ptc_computer:2641,0
+10,notebook computer 16gb ram,ptc_computer:2653,0
+10,notebook computer 16gb ram,ptc_computer:2974,0
+10,notebook computer 16gb ram,ptc_computer:534,0
+10,notebook computer 16gb ram,ptc_computer:535,0
+11,chromebook for students,amazon:B0174X43LM,3
+11,chromebook for students,amazon:B079VTXCTV,3
+11,chromebook for students,amazon:B07GRBVCN6,3
+11,chromebook for students,amazon:B07L3Y7DS8,3
+11,chromebook for students,amazon:B07PC2LG1T,3
+11,chromebook for students,amazon:B08CSHM6L3,3
+11,chromebook for students,amazon:B08D4SGBLW,3
+11,chromebook for students,amazon:B08GCW1C9N,3
+11,chromebook for students,amazon:B08HJ4WFRP,3
+11,chromebook for students,amazon:B09HXG3PGG,3
+11,chromebook for students,amazon:B0B5DFFJ6S,3
+11,chromebook for students,amazon:B0BG224VLF,3
+11,chromebook for students,amazon:B0BLW5RBLX,3
+11,chromebook for students,amazon:B0BN84C552,3
+11,chromebook for students,amazon:B0BSLFYW49,3
+11,chromebook for students,amazon:B0BXGJXW73,3
+11,chromebook for students,amazon:B00L87JAZU,0
+11,chromebook for students,amazon:B09YDFRZ74,0
+11,chromebook for students,amazon:B0B5Y4FVYY,0
+11,chromebook for students,amazon:B0B74J524C,0
+11,chromebook for students,amazon:B0BDDKXM9M,0
+11,chromebook for students,amazon:B0C1ZW55FF,0
+12,lenovo thinkpad,amazon:B00GVNHV84,3
+12,lenovo thinkpad,amazon:B079J395DC,3
+12,lenovo thinkpad,amazon:B07SCQLPNJ,3
+12,lenovo thinkpad,amazon:B085CL8GQV,3
+12,lenovo thinkpad,amazon:B08F3Z6WVL,3
+12,lenovo thinkpad,notebookcheck:1395047,3
+12,lenovo thinkpad,notebookcheck:1398917,3
+12,lenovo thinkpad,notebookcheck:1400748,3
+12,lenovo thinkpad,ptc_computer:2291,0
+12,lenovo thinkpad,ptc_computer:2519,0
+12,lenovo thinkpad,ptc_computer:3467,0
+12,lenovo thinkpad,ptc_computer:3468,0
+12,lenovo thinkpad,ptc_computer:3469,0
+12,lenovo thinkpad,ptc_computer:3480,0
+12,lenovo thinkpad,ptc_computer:3592,0
+12,lenovo thinkpad,ptc_computer:3714,0
+12,lenovo thinkpad,ptc_computer:3715,0
+12,lenovo thinkpad,ptc_computer:3717,0
+12,lenovo thinkpad,ptc_computer:3841,0
+12,lenovo thinkpad,ptc_computer:4171,0
+12,lenovo thinkpad,ptc_computer:4183,0
+12,lenovo thinkpad,ptc_computer:4186,0
+12,lenovo thinkpad,ptc_computer:4187,0
+12,lenovo thinkpad,ptc_computer:4202,0
+13,laptop under $500,amazon:B003VN2Q5A,3
+13,laptop under $500,amazon:B014X4UW6K,3
+13,laptop under $500,amazon:B01MUA32UB,3
+13,laptop under $500,amazon:B079VTXCTV,3
+13,laptop under $500,amazon:B086V1Y5M2,3
+13,laptop under $500,amazon:B089GM7MQ3,3
+13,laptop under $500,amazon:B08DC72FBT,3
+13,laptop under $500,amazon:B096X5YYZM,3
+13,laptop under $500,amazon:B09HXG3PGG,3
+13,laptop under $500,amazon:B0BN84C552,3
+13,laptop under $500,amazon:B0BS2CZQ2G,3
+13,laptop under $500,amazon:B0BXGJXW73,3
+13,laptop under $500,amazon:B0BZR6LVVL,3
+13,laptop under $500,amazon:B0091V3D44,1
+13,laptop under $500,amazon:B00P8OMIDK,1
+13,laptop under $500,alibaba:1601443113038,0
+13,laptop under $500,alibaba:1601817055482,0
+13,laptop under $500,angkor_meas:23403,0
+13,laptop under $500,angkor_meas:25200,0
+13,laptop under $500,angkor_meas:27378,0
+13,laptop under $500,angkor_meas:30682,0
+13,laptop under $500,ptc_computer:1537,0
+13,laptop under $500,ptc_computer:1542,0
+13,laptop under $500,ptc_computer:1546,0
+13,laptop under $500,ptc_computer:1749,0
+13,laptop under $500,ptc_computer:2378,0
+13,laptop under $500,ptc_computer:2641,0
+13,laptop under $500,ptc_computer:3001,0
+13,laptop under $500,ptc_computer:3294,0
+13,laptop under $500,ptc_computer:3295,0
+13,laptop under $500,ptc_computer:959,0
+13,laptop under $500,ptc_computer:962,0
+13,laptop under $500,ptc_computer:966,0
+14,2-in-1 touchscreen laptop,amazon:B01L1SEN0W,3
+14,2-in-1 touchscreen laptop,amazon:B075WYCVH2,3
+14,2-in-1 touchscreen laptop,amazon:B077XX31VL,3
+14,2-in-1 touchscreen laptop,amazon:B087D8N2QZ,3
+14,2-in-1 touchscreen laptop,amazon:B08FDBRV63,3
+14,2-in-1 touchscreen laptop,amazon:B0B9TBDV1B,3
+14,2-in-1 touchscreen laptop,amazon:B0BXGJXW73,3
+14,2-in-1 touchscreen laptop,amazon:B07L3Y7DS8,2
+14,2-in-1 touchscreen laptop,amazon:B091MW7TXX,2
+14,2-in-1 touchscreen laptop,amazon:B09RHJXJ3D,2
+14,2-in-1 touchscreen laptop,amazon:B0BLHPZJCQ,2
+14,2-in-1 touchscreen laptop,amazon:B0BN84C552,2
+14,2-in-1 touchscreen laptop,amazon:B0BW4XXDJ8,2
+14,2-in-1 touchscreen laptop,amazon:B0C1ZW55FF,2
+14,2-in-1 touchscreen laptop,amazon:B0C3RDBF12,2
+14,2-in-1 touchscreen laptop,amazon:B00GVW49CQ,0
+14,2-in-1 touchscreen laptop,amazon:B00P8OMIDK,0
+14,2-in-1 touchscreen laptop,amazon:B01L9TJSCQ,0
+14,2-in-1 touchscreen laptop,amazon:B07SZC4Z2Y,0
+14,2-in-1 touchscreen laptop,amazon:B08Q3KQ3KM,0
+14,2-in-1 touchscreen laptop,amazon:B08QRYJZ7H,0
+14,2-in-1 touchscreen laptop,amazon:B096W9P78Y,0
+14,2-in-1 touchscreen laptop,amazon:B09TDHS261,0
+14,2-in-1 touchscreen laptop,amazon:B09Y1DVSM2,0
+14,2-in-1 touchscreen laptop,amazon:B0BFFGLQ3Y,0
+14,2-in-1 touchscreen laptop,amazon:B0BLBPR39X,0
+14,2-in-1 touchscreen laptop,amazon:B0BS2CZQ2G,0
+14,2-in-1 touchscreen laptop,amazon:B0BZWQWP7Y,0
+14,2-in-1 touchscreen laptop,amazon:B0C4FW9MWM,0
+14,2-in-1 touchscreen laptop,angkor_meas:27378,0
+15,gaming pc rtx,notebookcheck:1106533,3
+15,gaming pc rtx,notebookcheck:1107439,3
+15,gaming pc rtx,notebookcheck:1320011,3
+15,gaming pc rtx,ptc_computer:4092,3
+15,gaming pc rtx,ptc_computer:4093,3
+15,gaming pc rtx,ptc_computer:4097,3
+15,gaming pc rtx,ptc_computer:4255,3
+15,gaming pc rtx,ptc_computer:3825,2
+15,gaming pc rtx,ptc_computer:3827,2
+15,gaming pc rtx,ptc_computer:3836,2
+15,gaming pc rtx,amazon:B09WZFB4QB,0
+15,gaming pc rtx,amazon:B0BSXC6SRC,0
+15,gaming pc rtx,notebookcheck:1257023,0
+15,gaming pc rtx,ptc_computer:1357,0
+15,gaming pc rtx,ptc_computer:1360,0
+15,gaming pc rtx,ptc_computer:2493,0
+15,gaming pc rtx,ptc_computer:2914,0
+15,gaming pc rtx,ptc_computer:2921,0
+15,gaming pc rtx,ptc_computer:2923,0
+15,gaming pc rtx,ptc_computer:2938,0
+15,gaming pc rtx,ptc_computer:3937,0
+15,gaming pc rtx,ptc_computer:4018,0
+15,gaming pc rtx,ptc_computer:4031,0
+15,gaming pc rtx,ptc_computer:4100,0
+15,gaming pc rtx,ptc_computer:4258,0
+15,gaming pc rtx,ptc_computer:4275,0
+15,gaming pc rtx,ptc_computer:689,0
+15,gaming pc rtx,ptc_computer:888,0
+16,desktop computer intel i7,ptc_computer:2794,3
+16,desktop computer intel i7,ptc_computer:3209,3
+16,desktop computer intel i7,ptc_computer:3233,3
+16,desktop computer intel i7,ptc_computer:3437,3
+16,desktop computer intel i7,ptc_computer:3482,3
+16,desktop computer intel i7,ptc_computer:3606,3
+16,desktop computer intel i7,ptc_computer:3628,3
+16,desktop computer intel i7,ptc_computer:3687,3
+16,desktop computer intel i7,ptc_computer:3948,3
+16,desktop computer intel i7,ptc_computer:3953,3
+16,desktop computer intel i7,ptc_computer:4107,3
+16,desktop computer intel i7,ptc_computer:4108,3
+16,desktop computer intel i7,amazon:B079T7X8J9,0
+16,desktop computer intel i7,amazon:B07CZ217L2,0
+16,desktop computer intel i7,amazon:B07KKKBXG4,0
+16,desktop computer intel i7,amazon:B07PH4L5JN,0
+16,desktop computer intel i7,amazon:B07PSKJXJQ,0
+16,desktop computer intel i7,amazon:B07S31R54B,0
+16,desktop computer intel i7,amazon:B07SXTTW96,0
+16,desktop computer intel i7,amazon:B07V7K96MY,0
+16,desktop computer intel i7,amazon:B083ZL5DMH,0
+16,desktop computer intel i7,amazon:B08BC8W25H,0
+16,desktop computer intel i7,amazon:B08Z7R21ZN,0
+16,desktop computer intel i7,amazon:B091RQ4MKS,0
+16,desktop computer intel i7,amazon:B096W9P78Y,0
+16,desktop computer intel i7,amazon:B09HL2RHH3,0
+16,desktop computer intel i7,amazon:B0BGMJX4RN,0
+16,desktop computer intel i7,amazon:B0C4F7FBC9,0
+16,desktop computer intel i7,amazon:B0C55R5DRF,0
+16,desktop computer intel i7,ptc_computer:1279,0
+16,desktop computer intel i7,ptc_computer:1360,0
+16,desktop computer intel i7,ptc_computer:1728,0
+16,desktop computer intel i7,ptc_computer:649,0
+16,desktop computer intel i7,ptc_computer:671,0
+17,all in one pc,ptc_computer:1919,3
+17,all in one pc,ptc_computer:2794,3
+17,all in one pc,ptc_computer:2824,3
+17,all in one pc,ptc_computer:2825,3
+17,all in one pc,ptc_computer:2826,3
+17,all in one pc,ptc_computer:2827,3
+17,all in one pc,ptc_computer:2828,3
+17,all in one pc,ptc_computer:2898,3
+17,all in one pc,ptc_computer:3499,3
+17,all in one pc,ptc_computer:3500,3
+17,all in one pc,amazon:B075XDD4DY,0
+17,all in one pc,amazon:B07PC2LG1T,0
+17,all in one pc,amazon:B0973STTP8,0
+17,all in one pc,amazon:B09NSJCN3R,0
+17,all in one pc,amazon:B0BLQ3YHG5,0
+17,all in one pc,amazon:B0BRLDG2XJ,0
+17,all in one pc,amazon:B0BTPBBL52,0
+17,all in one pc,amazon:B0BVVC2SJ2,0
+17,all in one pc,amazon:B0C3H4G72K,0
+17,all in one pc,amazon_in:B08K9PX15C,0
+17,all in one pc,angkor_meas:18842,0
+17,all in one pc,angkor_meas:18844,0
+17,all in one pc,angkor_meas:18847,0
+17,all in one pc,angkor_meas:21896,0
+17,all in one pc,angkor_meas:28660,0
+17,all in one pc,angkor_meas:28737,0
+17,all in one pc,angkor_meas:29747,0
+17,all in one pc,angkor_meas:29836,0
+17,all in one pc,notebookcheck:1109590,0
+17,all in one pc,notebookcheck:1248567,0
+17,all in one pc,ptc_computer:2914,0
+17,all in one pc,ptc_computer:2921,0
+17,all in one pc,ptc_computer:2923,0
+17,all in one pc,ptc_computer:2938,0
+17,all in one pc,ptc_computer:618,0
+17,all in one pc,ptc_computer:620,0
+17,all in one pc,ptc_computer:723,0
+18,mini pc intel nuc,notebookcheck:1159781,3
+18,mini pc intel nuc,notebookcheck:1181608,3
+18,mini pc intel nuc,notebookcheck:1309463,3
+18,mini pc intel nuc,notebookcheck:1070187,0
+18,mini pc intel nuc,notebookcheck:1083985,0
+18,mini pc intel nuc,notebookcheck:1136014,0
+18,mini pc intel nuc,notebookcheck:1199194,0
+18,mini pc intel nuc,notebookcheck:1248567,0
+18,mini pc intel nuc,notebookcheck:1251243,0
+18,mini pc intel nuc,notebookcheck:1333605,0
+18,mini pc intel nuc,notebookcheck:1364007,0
+18,mini pc intel nuc,notebookcheck:1391302,0
+18,mini pc intel nuc,notebookcheck:1416438,0
+19,apple imac,ptc_computer:2824,3
+19,apple imac,ptc_computer:2825,3
+19,apple imac,ptc_computer:2826,3
+19,apple imac,ptc_computer:2827,3
+19,apple imac,ptc_computer:2828,3
+19,apple imac,ptc_computer:2898,3
+19,apple imac,amazon:B08ZN4VSGY,0
+19,apple imac,angkor_meas:14537,0
+19,apple imac,angkor_meas:14545,0
+19,apple imac,angkor_meas:14576,0
+19,apple imac,angkor_meas:14619,0
+19,apple imac,angkor_meas:15216,0
+19,apple imac,angkor_meas:16764,0
+19,apple imac,angkor_meas:16766,0
+19,apple imac,angkor_meas:21350,0
+19,apple imac,ptc_computer:1025,0
+19,apple imac,ptc_computer:423,0
+19,apple imac,ptc_computer:428,0
+19,apple imac,ptc_computer:429,0
+20,gaming desktop under $1000,angkor_meas:26135,3
+20,gaming desktop under $1000,angkor_meas:26139,3
+20,gaming desktop under $1000,angkor_meas:26146,3
+20,gaming desktop under $1000,angkor_meas:26148,3
+20,gaming desktop under $1000,notebookcheck:1056111,3
+20,gaming desktop under $1000,notebookcheck:1107439,3
+20,gaming desktop under $1000,notebookcheck:1152306,3
+20,gaming desktop under $1000,notebookcheck:1173258,3
+20,gaming desktop under $1000,notebookcheck:1257023,3
+20,gaming desktop under $1000,notebookcheck:1320011,3
+20,gaming desktop under $1000,ptc_computer:2921,3
+20,gaming desktop under $1000,ptc_computer:2923,3
+20,gaming desktop under $1000,ptc_computer:2938,3
+20,gaming desktop under $1000,ptc_computer:344,3
+20,gaming desktop under $1000,ptc_computer:345,3
+20,gaming desktop under $1000,ptc_computer:650,3
+20,gaming desktop under $1000,ptc_computer:651,3
+20,gaming desktop under $1000,ptc_computer:662,3
+20,gaming desktop under $1000,angkor_meas:24595,2
+20,gaming desktop under $1000,ptc_computer:3949,2
+20,gaming desktop under $1000,ptc_computer:4094,2
+20,gaming desktop under $1000,notebookcheck:1106533,1
+20,gaming desktop under $1000,notebookcheck:1115803,1
+20,gaming desktop under $1000,ptc_computer:3497,1
+20,gaming desktop under $1000,alibaba:1601969770382,0
+20,gaming desktop under $1000,alibaba:1601986098043,0
+20,gaming desktop under $1000,amazon_web:B0DTNX7VLW,0
+20,gaming desktop under $1000,ptc_computer:1461,0
+20,gaming desktop under $1000,ptc_computer:1732,0
+20,gaming desktop under $1000,ptc_computer:1733,0
+20,gaming desktop under $1000,ptc_computer:1828,0
+20,gaming desktop under $1000,ptc_computer:3890,0
+20,gaming desktop under $1000,ptc_computer:4035,0
+20,gaming desktop under $1000,ptc_computer:649,0
+20,gaming desktop under $1000,ptc_computer:671,0
+21,wireless noise cancelling headphones,amazon:B0913F9PD5,3
+21,wireless noise cancelling headphones,amazon:B09414PJ6Q,3
+21,wireless noise cancelling headphones,amazon:B09DHSQZLF,3
+21,wireless noise cancelling headphones,amazon:B09GV2PSSP,3
+21,wireless noise cancelling headphones,amazon:B09HSL3QRG,3
+21,wireless noise cancelling headphones,amazon:B09KT4P3M1,3
+21,wireless noise cancelling headphones,amazon:B0B3MKYSFC,3
+21,wireless noise cancelling headphones,amazon:B0BJVD8QH5,3
+21,wireless noise cancelling headphones,amazon:B0BLCGPBDM,3
+21,wireless noise cancelling headphones,amazon:B0BVLGGGBM,3
+21,wireless noise cancelling headphones,amazon:B0C4FBB8LN,3
+21,wireless noise cancelling headphones,angkor_meas:17997,3
+21,wireless noise cancelling headphones,angkor_meas:18000,3
+21,wireless noise cancelling headphones,angkor_meas:21803,3
+21,wireless noise cancelling headphones,angkor_meas:25559,3
+21,wireless noise cancelling headphones,angkor_meas:28966,3
+21,wireless noise cancelling headphones,angkor_meas:18812,1
+21,wireless noise cancelling headphones,angkor_meas:22455,1
+21,wireless noise cancelling headphones,angkor_meas:22846,1
+21,wireless noise cancelling headphones,angkor_meas:23349,1
+21,wireless noise cancelling headphones,angkor_meas:23777,1
+21,wireless noise cancelling headphones,angkor_meas:24097,1
+21,wireless noise cancelling headphones,angkor_meas:31019,1
+21,wireless noise cancelling headphones,ptc_computer:2914,0
+21,wireless noise cancelling headphones,ptc_computer:635,0
+21,wireless noise cancelling headphones,ptc_computer:636,0
+21,wireless noise cancelling headphones,ptc_computer:641,0
+22,sony wh-1000xm5,angkor_meas:15619,3
+22,sony wh-1000xm5,amazon:B00WUR8YUY,1
+22,sony wh-1000xm5,amazon:B096NCPQC2,1
+22,sony wh-1000xm5,amazon:B09ZKKMMW8,1
+22,sony wh-1000xm5,angkor_meas:17325,1
+22,sony wh-1000xm5,angkor_meas:17328,1
+22,sony wh-1000xm5,angkor_meas:17334,1
+22,sony wh-1000xm5,angkor_meas:18328,1
+22,sony wh-1000xm5,angkor_meas:20238,1
+22,sony wh-1000xm5,angkor_meas:21624,1
+22,sony wh-1000xm5,angkor_meas:21789,1
+22,sony wh-1000xm5,angkor_meas:23028,1
+22,sony wh-1000xm5,angkor_meas:23034,1
+22,sony wh-1000xm5,angkor_meas:27617,1
+22,sony wh-1000xm5,angkor_meas:27905,1
+22,sony wh-1000xm5,angkor_meas:31076,1
+22,sony wh-1000xm5,angkor_meas:31080,1
+22,sony wh-1000xm5,angkor_meas:17493,0
+22,sony wh-1000xm5,angkor_meas:17732,0
+22,sony wh-1000xm5,ptc_computer:912,0
+23,apple airpods,amazon:B08225X6DB,3
+23,apple airpods,amazon:B09QKPH792,3
+23,apple airpods,angkor_meas:14395,3
+23,apple airpods,angkor_meas:19464,3
+23,apple airpods,angkor_meas:19552,3
+23,apple airpods,angkor_meas:25053,3
+23,apple airpods,angkor_meas:28486,3
+23,apple airpods,angkor_meas:30777,3
+23,apple airpods,angkor_meas:30780,3
+23,apple airpods,angkor_meas:14545,0
+23,apple airpods,angkor_meas:14576,0
+23,apple airpods,angkor_meas:14619,0
+23,apple airpods,angkor_meas:16764,0
+23,apple airpods,angkor_meas:16766,0
+23,apple airpods,angkor_meas:24576,0
+23,apple airpods,angkor_meas:27462,0
+23,apple airpods,angkor_meas:28170,0
+23,apple airpods,angkor_meas:28276,0
+23,apple airpods,ptc_computer:3291,0
+23,apple airpods,ptc_computer:429,0
+24,wireless earbuds,amazon:B07R8W95V1,3
+24,wireless earbuds,amazon:B07XRV5QS4,3
+24,wireless earbuds,amazon:B0913F9PD5,3
+24,wireless earbuds,amazon:B09D8VNMVL,3
+24,wireless earbuds,amazon:B09DB8XK9Y,3
+24,wireless earbuds,amazon:B09PN6YZVP,3
+24,wireless earbuds,amazon:B09Q8XXXXJ,3
+24,wireless earbuds,amazon:B0B3MKYSFC,3
+24,wireless earbuds,amazon:B0B6FQGNYR,3
+24,wireless earbuds,amazon:B0BC82D47P,3
+24,wireless earbuds,amazon:B0BCDRKBDV,3
+24,wireless earbuds,amazon:B0BF45JLWL,3
+24,wireless earbuds,amazon:B0BFR3QPWR,3
+24,wireless earbuds,amazon:B0BGKNRD5K,3
+24,wireless earbuds,amazon:B0BKGXHMRW,3
+24,wireless earbuds,amazon:B0BL79KPTX,3
+24,wireless earbuds,amazon:B0BN7NGZF5,3
+24,wireless earbuds,amazon:B0BN7NNJ76,3
+24,wireless earbuds,amazon:B0BR3NC79H,3
+24,wireless earbuds,amazon:B0BWH9Y3JS,3
+24,wireless earbuds,amazon:B0BZ6XH3LC,3
+24,wireless earbuds,amazon:B0C58R2R5V,3
+24,wireless earbuds,angkor_meas:17994,3
+24,wireless earbuds,angkor_meas:21011,3
+24,wireless earbuds,angkor_meas:21624,3
+24,wireless earbuds,angkor_meas:26507,3
+24,wireless earbuds,angkor_meas:30529,3
+25,gaming headset,amazon:B094NGNFN6,3
+25,gaming headset,amazon:B09DYWVSK9,3
+25,gaming headset,amazon:B0B37WTM91,3
+25,gaming headset,amazon_in:B08D75R3Z1,3
+25,gaming headset,angkor_meas:17317,3
+25,gaming headset,angkor_meas:17330,3
+25,gaming headset,angkor_meas:17333,3
+25,gaming headset,angkor_meas:25693,3
+25,gaming headset,ptc_computer:2618,0
+25,gaming headset,ptc_computer:2740,0
+25,gaming headset,ptc_computer:2914,0
+25,gaming headset,ptc_computer:2921,0
+25,gaming headset,ptc_computer:2923,0
+25,gaming headset,ptc_computer:2938,0
+25,gaming headset,ptc_computer:3079,0
+25,gaming headset,ptc_computer:3234,0
+25,gaming headset,ptc_computer:3743,0
+25,gaming headset,ptc_computer:3846,0
+25,gaming headset,ptc_computer:4160,0
+25,gaming headset,ptc_computer:630,0
+25,gaming headset,ptc_computer:631,0
+26,jbl bluetooth earphones,amazon:B08X7KZF3P,3
+26,jbl bluetooth earphones,amazon:B09KT4P3M1,3
+26,jbl bluetooth earphones,amazon:B09MF25SCF,3
+26,jbl bluetooth earphones,amazon_in:B01DEWVZ2C,3
+26,jbl bluetooth earphones,amazon_in:B01DF26V7A,3
+26,jbl bluetooth earphones,amazon_in:B07B88KQZ8,3
+26,jbl bluetooth earphones,amazon_in:B07DFYJRQV,3
+26,jbl bluetooth earphones,amazon_in:B07JQKQ91F,3
+26,jbl bluetooth earphones,amazon_in:B07W6VWZ8C,3
+26,jbl bluetooth earphones,amazon_in:B07W7Z6DVL,3
+26,jbl bluetooth earphones,amazon_in:B0873L7J6X,3
+26,jbl bluetooth earphones,amazon_in:B08FB2LNSZ,3
+26,jbl bluetooth earphones,angkor_meas:17994,3
+26,jbl bluetooth earphones,angkor_meas:17997,3
+26,jbl bluetooth earphones,angkor_meas:18000,3
+26,jbl bluetooth earphones,angkor_meas:18705,3
+26,jbl bluetooth earphones,angkor_meas:22846,3
+26,jbl bluetooth earphones,angkor_meas:23777,3
+26,jbl bluetooth earphones,amazon:B09Q8XXXXJ,0
+26,jbl bluetooth earphones,amazon_in:B085W8CFLH,0
+26,jbl bluetooth earphones,angkor_meas:15161,0
+26,jbl bluetooth earphones,angkor_meas:15170,0
+26,jbl bluetooth earphones,angkor_meas:18265,0
+26,jbl bluetooth earphones,angkor_meas:18344,0
+26,jbl bluetooth earphones,angkor_meas:19484,0
+27,samsung galaxy buds,amazon:B07R8W95V1,3
+27,samsung galaxy buds,amazon:B07YWWJ96X,3
+27,samsung galaxy buds,amazon:B0913F9PD5,3
+27,samsung galaxy buds,amazon:B092MP13M6,3
+27,samsung galaxy buds,amazon:B09DB8XK9Y,3
+27,samsung galaxy buds,amazon:B09DHSQZLF,3
+27,samsung galaxy buds,amazon:B09GRW9KJW,3
+27,samsung galaxy buds,amazon:B0BN7NGZF5,3
+27,samsung galaxy buds,amazon:B0BN7NNJ76,3
+27,samsung galaxy buds,amazon:B0C4FBB8LN,3
+27,samsung galaxy buds,angkor_meas:22712,3
+27,samsung galaxy buds,angkor_meas:24608,3
+27,samsung galaxy buds,amazon:B09HFW8GRB,0
+27,samsung galaxy buds,amazon:B0B9J11YV9,0
+27,samsung galaxy buds,amazon_web:B09VD33WHW,0
+27,samsung galaxy buds,amazon_web:B0B6D53G2V,0
+27,samsung galaxy buds,angkor_meas:15173,0
+27,samsung galaxy buds,angkor_meas:22526,0
+27,samsung galaxy buds,angkor_meas:24576,0
+27,samsung galaxy buds,angkor_meas:28290,0
+27,samsung galaxy buds,angkor_meas:28660,0
+27,samsung galaxy buds,angkor_meas:28664,0
+27,samsung galaxy buds,angkor_meas:30549,0
+28,65w usb-c gan charger,alibaba:1601256455484,3
+28,65w usb-c gan charger,alibaba:1601379433501,3
+28,65w usb-c gan charger,alibaba:1601379474744,3
+28,65w usb-c gan charger,alibaba:1601496998583,3
+28,65w usb-c gan charger,alibaba:1601925629726,3
+28,65w usb-c gan charger,alibaba:1601642799151,1
+28,65w usb-c gan charger,alibaba:1601915701890,1
+28,65w usb-c gan charger,alibaba:1601916743954,1
+28,65w usb-c gan charger,alibaba:1601948774674,1
+28,65w usb-c gan charger,alibaba:1601952875198,1
+28,65w usb-c gan charger,angkor_meas:31113,1
+28,65w usb-c gan charger,alibaba:1601767388916,0
+28,65w usb-c gan charger,angkor_meas:26902,0
+28,65w usb-c gan charger,angkor_meas:27771,0
+28,65w usb-c gan charger,ptc_computer:2753,0
+28,65w usb-c gan charger,ptc_computer:3302,0
+28,65w usb-c gan charger,ptc_computer:4077,0
+29,wireless charger,alibaba:1601721439043,3
+29,wireless charger,alibaba:1601949119090,3
+29,wireless charger,angkor_meas:14548,3
+29,wireless charger,angkor_meas:14583,3
+29,wireless charger,angkor_meas:15007,3
+29,wireless charger,angkor_meas:15591,3
+29,wireless charger,angkor_meas:20381,3
+29,wireless charger,angkor_meas:24576,3
+29,wireless charger,angkor_meas:24581,3
+29,wireless charger,angkor_meas:27492,3
+29,wireless charger,alibaba:1601558676151,0
+29,wireless charger,alibaba:1601880000871,0
+29,wireless charger,angkor_meas:18962,0
+29,wireless charger,angkor_meas:22526,0
+29,wireless charger,angkor_meas:23301,0
+29,wireless charger,angkor_meas:26370,0
+29,wireless charger,angkor_meas:26601,0
+29,wireless charger,angkor_meas:28170,0
+29,wireless charger,angkor_meas:28553,0
+29,wireless charger,ptc_computer:1872,0
+29,wireless charger,ptc_computer:3670,0
+30,car charger,alibaba:1601115452211,3
+30,car charger,alibaba:1601172285494,3
+30,car charger,alibaba:1601223454998,3
+30,car charger,alibaba:1601452108130,3
+30,car charger,alibaba:1601588226605,3
+30,car charger,alibaba:1601905514866,3
+30,car charger,alibaba:1601947696502,3
+30,car charger,ptc_computer:1429,0
+30,car charger,ptc_computer:1431,0
+30,car charger,ptc_computer:1432,0
+30,car charger,ptc_computer:1435,0
+30,car charger,ptc_computer:1437,0
+30,car charger,ptc_computer:1438,0
+30,car charger,ptc_computer:1439,0
+30,car charger,ptc_computer:1440,0
+30,car charger,ptc_computer:2364,0
+30,car charger,ptc_computer:2365,0
+30,car charger,ptc_computer:3670,0
+31,20w iphone fast charger,alibaba:1600155435446,3
+31,20w iphone fast charger,alibaba:1600558013617,3
+31,20w iphone fast charger,alibaba:1600675218768,3
+31,20w iphone fast charger,alibaba:1601935102540,3
+31,20w iphone fast charger,alibaba:1601939161963,3
+31,20w iphone fast charger,alibaba:1601972585824,3
+31,20w iphone fast charger,angkor_meas:14499,3
+31,20w iphone fast charger,alibaba:1600804669306,2
+31,20w iphone fast charger,alibaba:1601256455484,0
+31,20w iphone fast charger,alibaba:1601276974668,0
+31,20w iphone fast charger,alibaba:1601445854250,0
+31,20w iphone fast charger,alibaba:1601879880070,0
+31,20w iphone fast charger,alibaba:1601973231841,0
+31,20w iphone fast charger,alibaba:1601985130146,0
+31,20w iphone fast charger,angkor_meas:14496,0
+31,20w iphone fast charger,angkor_meas:14548,0
+31,20w iphone fast charger,angkor_meas:15550,0
+31,20w iphone fast charger,angkor_meas:16013,0
+31,20w iphone fast charger,angkor_meas:20046,0
+31,20w iphone fast charger,angkor_meas:20049,0
+31,20w iphone fast charger,angkor_meas:24122,0
+31,20w iphone fast charger,angkor_meas:26748,0
+31,20w iphone fast charger,angkor_meas:28500,0
+31,20w iphone fast charger,ptc_computer:3916,0
+32,samsung charger,alibaba:1601256455484,3
+32,samsung charger,alibaba:1601767388916,3
+32,samsung charger,alibaba:1601879880070,3
+32,samsung charger,alibaba:1601919370572,3
+32,samsung charger,alibaba:1601925628466,3
+32,samsung charger,alibaba:1601952875198,3
+32,samsung charger,angkor_meas:15578,3
+32,samsung charger,angkor_meas:15579,3
+32,samsung charger,angkor_meas:15591,3
+32,samsung charger,angkor_meas:19183,3
+32,samsung charger,angkor_meas:24576,3
+32,samsung charger,angkor_meas:24581,3
+32,samsung charger,angkor_meas:26748,3
+32,samsung charger,angkor_meas:22526,0
+32,samsung charger,angkor_meas:24122,0
+32,samsung charger,ptc_computer:1872,0
+33,100w charger,angkor_meas:27412,3
+33,100w charger,alibaba:1601496998583,1
+33,100w charger,angkor_meas:16013,1
+33,100w charger,angkor_meas:20046,1
+33,100w charger,angkor_meas:22273,1
+33,100w charger,angkor_meas:24122,1
+33,100w charger,angkor_meas:24144,1
+33,100w charger,angkor_meas:27726,1
+33,100w charger,alibaba:1601308021719,0
+33,100w charger,alibaba:1601721439043,0
+33,100w charger,alibaba:1601729983963,0
+33,100w charger,alibaba:1601817055482,0
+33,100w charger,angkor_meas:15540,0
+33,100w charger,angkor_meas:26487,0
+33,100w charger,angkor_meas:30324,0
+33,100w charger,angkor_meas:30823,0
+33,100w charger,ptc_computer:1419,0
+33,100w charger,ptc_computer:1420,0
+33,100w charger,ptc_computer:1421,0
+33,100w charger,ptc_computer:1437,0
+33,100w charger,ptc_computer:3289,0
+33,100w charger,ptc_computer:3301,0
+33,100w charger,ptc_computer:3451,0
+33,100w charger,ptc_computer:3633,0
+33,100w charger,ptc_computer:3903,0
+34,20000mah power bank 65w,alibaba:11000037737453,3
+34,20000mah power bank 65w,alibaba:11000037774125,3
+34,20000mah power bank 65w,alibaba:1601225439021,3
+34,20000mah power bank 65w,alibaba:1601729983963,3
+34,20000mah power bank 65w,alibaba:1601740689445,3
+34,20000mah power bank 65w,angkor_meas:18072,3
+34,20000mah power bank 65w,angkor_meas:26902,3
+34,20000mah power bank 65w,angkor_meas:30823,3
+34,20000mah power bank 65w,alibaba:1600228423848,1
+34,20000mah power bank 65w,alibaba:1600553748077,1
+34,20000mah power bank 65w,alibaba:1601487711389,1
+34,20000mah power bank 65w,alibaba:1601734143524,1
+34,20000mah power bank 65w,alibaba:1601881462368,1
+34,20000mah power bank 65w,alibaba:1601899830698,1
+34,20000mah power bank 65w,angkor_meas:26904,1
+34,20000mah power bank 65w,alibaba:1601734839009,0
+34,20000mah power bank 65w,alibaba:1601887329011,0
+34,20000mah power bank 65w,amazon_web:B0HDP94TL6,0
+34,20000mah power bank 65w,angkor_meas:23342,0
+34,20000mah power bank 65w,angkor_meas:23786,0
+34,20000mah power bank 65w,angkor_meas:30211,0
+34,20000mah power bank 65w,ptc_computer:535,0
+35,10000mah power bank,alibaba:1600228845626,3
+35,10000mah power bank,alibaba:1600265395726,3
+35,10000mah power bank,alibaba:1600532140931,3
+35,10000mah power bank,alibaba:1600553748077,3
+35,10000mah power bank,alibaba:1601454791745,3
+35,10000mah power bank,alibaba:1601607761825,3
+35,10000mah power bank,alibaba:1601607851264,3
+35,10000mah power bank,alibaba:1601707643919,3
+35,10000mah power bank,alibaba:1601733017107,3
+35,10000mah power bank,alibaba:1601734839009,3
+35,10000mah power bank,alibaba:1601887908803,3
+35,10000mah power bank,alibaba:1601903087755,3
+35,10000mah power bank,alibaba:1601906376686,3
+35,10000mah power bank,alibaba:1601929273710,3
+35,10000mah power bank,amazon_web:B0HDP94TL6,3
+35,10000mah power bank,angkor_meas:15449,3
+35,10000mah power bank,angkor_meas:21978,3
+35,10000mah power bank,angkor_meas:21982,3
+35,10000mah power bank,angkor_meas:26792,3
+35,10000mah power bank,alibaba:1602000041010,0
+35,10000mah power bank,angkor_meas:23786,0
+36,magsafe power bank,alibaba:1601445854250,3
+36,magsafe power bank,alibaba:1601454791745,3
+36,magsafe power bank,alibaba:1601706539869,3
+36,magsafe power bank,alibaba:1601707643919,3
+36,magsafe power bank,alibaba:1601880000871,3
+36,magsafe power bank,alibaba:1601887908803,3
+36,magsafe power bank,alibaba:1601892355632,3
+36,magsafe power bank,alibaba:1601903087755,3
+36,magsafe power bank,alibaba:1601973231841,3
+36,magsafe power bank,alibaba:1601973327295,3
+36,magsafe power bank,angkor_meas:27797,3
+36,magsafe power bank,angkor_meas:27800,3
+36,magsafe power bank,angkor_meas:27804,3
+36,magsafe power bank,alibaba:1600553748077,0
+36,magsafe power bank,alibaba:1601734839009,0
+36,magsafe power bank,alibaba:1602000041010,0
+36,magsafe power bank,amazon_web:B0HDP94TL6,0
+36,magsafe power bank,angkor_meas:14548,0
+36,magsafe power bank,angkor_meas:15449,0
+36,magsafe power bank,angkor_meas:21978,0
+36,magsafe power bank,angkor_meas:21982,0
+36,magsafe power bank,angkor_meas:23786,0
+36,magsafe power bank,angkor_meas:26837,0
+36,magsafe power bank,angkor_meas:27912,0
+36,magsafe power bank,angkor_meas:28170,0
+36,magsafe power bank,angkor_meas:30244,0
+36,magsafe power bank,angkor_meas:30748,0
+36,magsafe power bank,ptc_computer:429,0
+36,magsafe power bank,ptc_computer:534,0
+36,magsafe power bank,ptc_computer:535,0
+37,laptop power bank,alibaba:11000037265015,3
+37,laptop power bank,alibaba:11000037774125,3
+37,laptop power bank,alibaba:1600228423848,3
+37,laptop power bank,alibaba:1600405866969,3
+37,laptop power bank,alibaba:1601225439021,3
+37,laptop power bank,alibaba:1601423908862,3
+37,laptop power bank,alibaba:1601487711389,3
+37,laptop power bank,alibaba:1601647553173,3
+37,laptop power bank,alibaba:1601836418661,3
+37,laptop power bank,alibaba:1601851788340,3
+37,laptop power bank,alibaba:1601873845165,3
+37,laptop power bank,alibaba:1601923934988,3
+37,laptop power bank,alibaba:1602004972481,3
+37,laptop power bank,alibaba:1602006293474,3
+37,laptop power bank,alibaba:1602006306238,3
+37,laptop power bank,angkor_meas:23342,3
+37,laptop power bank,alibaba:1601618541760,0
+37,laptop power bank,alibaba:1601734839009,0
+37,laptop power bank,amazon_web:B0HDP94TL6,0
+37,laptop power bank,angkor_meas:15449,0
+37,laptop power bank,angkor_meas:21978,0
+37,laptop power bank,angkor_meas:21982,0
+37,laptop power bank,angkor_meas:23786,0
+37,laptop power bank,ptc_computer:534,0
+37,laptop power bank,ptc_computer:535,0
+38,solar power bank,alibaba:1601277373770,3
+38,solar power bank,alibaba:1601281563476,3
+38,solar power bank,alibaba:1601558676151,3
+38,solar power bank,alibaba:1601923934988,3
+38,solar power bank,alibaba:1600553748077,0
+38,solar power bank,alibaba:1601618541760,0
+38,solar power bank,alibaba:1601734839009,0
+38,solar power bank,alibaba:1601980993306,0
+38,solar power bank,amazon_web:B0HDP94TL6,0
+38,solar power bank,angkor_meas:15449,0
+38,solar power bank,angkor_meas:21978,0
+38,solar power bank,angkor_meas:21982,0
+38,solar power bank,angkor_meas:23252,0
+38,solar power bank,angkor_meas:23342,0
+38,solar power bank,angkor_meas:23786,0
+38,solar power bank,angkor_meas:26902,0
+38,solar power bank,angkor_meas:26904,0
+38,solar power bank,angkor_meas:29876,0
+38,solar power bank,angkor_meas:30244,0
+38,solar power bank,notebookcheck:925700,0
+38,solar power bank,ptc_computer:534,0
+38,solar power bank,ptc_computer:535,0
+39,wireless power bank,alibaba:1600986463315,3
+39,wireless power bank,alibaba:1601276974668,3
+39,wireless power bank,alibaba:1601445854250,3
+39,wireless power bank,alibaba:1601454791745,3
+39,wireless power bank,alibaba:1601618541760,3
+39,wireless power bank,alibaba:1601618698329,3
+39,wireless power bank,alibaba:1601706539869,3
+39,wireless power bank,alibaba:1601707643919,3
+39,wireless power bank,alibaba:1601778424143,3
+39,wireless power bank,alibaba:1601880000871,3
+39,wireless power bank,alibaba:1601887908803,3
+39,wireless power bank,alibaba:1601892355632,3
+39,wireless power bank,alibaba:1601973231841,3
+39,wireless power bank,alibaba:1601973327295,3
+39,wireless power bank,angkor_meas:25316,3
+39,wireless power bank,angkor_meas:30244,3
+39,wireless power bank,alibaba:1600553748077,0
+39,wireless power bank,alibaba:1601734839009,0
+39,wireless power bank,amazon_web:B0HDP94TL6,0
+39,wireless power bank,angkor_meas:15449,0
+39,wireless power bank,angkor_meas:21978,0
+39,wireless power bank,angkor_meas:21982,0
+39,wireless power bank,angkor_meas:23786,0
+39,wireless power bank,angkor_meas:29098,0
+39,wireless power bank,ptc_computer:534,0
+39,wireless power bank,ptc_computer:535,0
+40,portable charger battery pack,alibaba:1600228845626,3
+40,portable charger battery pack,alibaba:1600405866969,3
+40,portable charger battery pack,alibaba:1600778759246,3
+40,portable charger battery pack,alibaba:1601225439021,3
+40,portable charger battery pack,alibaba:1601225830965,3
+40,portable charger battery pack,alibaba:1601277373770,3
+40,portable charger battery pack,alibaba:1601558676151,3
+40,portable charger battery pack,alibaba:1601607851264,3
+40,portable charger battery pack,alibaba:1601647553173,3
+40,portable charger battery pack,alibaba:1601707643919,3
+40,portable charger battery pack,alibaba:1601726570632,3
+40,portable charger battery pack,alibaba:1601778424143,3
+40,portable charger battery pack,alibaba:1601836418661,3
+40,portable charger battery pack,alibaba:1601851788340,3
+40,portable charger battery pack,alibaba:1601880000871,3
+40,portable charger battery pack,alibaba:1601887908803,3
+40,portable charger battery pack,alibaba:1601892355632,3
+40,portable charger battery pack,alibaba:1601906376686,3
+40,portable charger battery pack,alibaba:1602004972481,3
+40,portable charger battery pack,amazon_web:B0DM1GKJ87,3
+40,portable charger battery pack,angkor_meas:21676,3
+40,portable charger battery pack,alibaba:1601873845165,2
+40,portable charger battery pack,angkor_meas:28177,2

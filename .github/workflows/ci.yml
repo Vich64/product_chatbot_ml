@@ -1,0 +1,85 @@
+# CatalogSearch CI — tests, lint, dataset validation and ML quality gates.
+# Owner: Member 4 (Evaluation, Benchmarking & QA). Thresholds live in
+# src/catalogsearch/evaluation/quality_gates.py; dataset rules in evaluation/dataset_checks.py.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
+  # Deterministic, offline RAG answers in CI (no API keys / network LLM calls).
+  LLM_PROVIDER: fallback
+  DATABASE_URL: ""
+  # Cache the ONNX embedding model used by the intent classifier between runs.
+  FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "ruff==0.17.7"
+      # Repo-wide: only real errors (syntax errors, undefined names, invalid comparisons).
+      - name: ruff (repo-wide errors)
+        run: ruff check --isolated --select E9,F63,F7,F82 .
+      # Evaluation module + its tests: full default rule set.
+      - name: ruff (evaluation package, strict)
+        run: ruff check --isolated --line-length 110 src/catalogsearch/evaluation tests/test_evaluation.py
+
+  test-and-evaluate:
+    name: Tests, dataset checks & quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+
+      - name: Cache fastembed models
+        uses: actions/cache@v4
+        with:
+          path: .cache/fastembed
+          key: fastembed-${{ runner.os }}-bge-small-en-v1.5
+
+      - name: Install dependencies (CPU-only PyTorch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+      - name: Validate labeled datasets (schema + zero train/benchmark leakage)
+        run: python -m catalogsearch.evaluation.dataset_checks
+
+      - name: Run test suite
+        run: pytest -v
+
+      - name: Evaluate & enforce quality gates
+        run: python -m catalogsearch.evaluation.evaluate --skip-model-comparison --gates --output evaluation_report.json
+
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-report
+          path: evaluation_report.json
+          if-no-files-found: ignore

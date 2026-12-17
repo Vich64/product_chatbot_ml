@@ -1,10 +1,12 @@
-"""Information Retrieval evaluation metrics: nDCG@k, MAP, P@k, R@k, and MRR."""
+"""IR metrics (nDCG@k, MAP, P@k, R@k, MRR) plus paired significance tests between methods."""
 
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
+from itertools import combinations
 from pathlib import Path
-from typing import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -148,3 +150,128 @@ def evaluate_ir_rankings(
         metrics[f"R@{k}"] = round(float(np.mean(r_scores)), 4)
         metrics[f"nDCG@{k}"] = round(float(np.mean(n_scores)), 4)
     return metrics
+
+
+def per_query_scores(
+    rankings_by_query: Mapping[str, Sequence[str]],
+    qrels: Mapping[str, Mapping[str, float]],
+    metric: str = "nDCG@10",
+    relevance_threshold: float = 1.0,
+) -> dict[str, float]:
+    """Score every judged query with one metric (``nDCG@k``, ``P@k``, ``R@k``, ``AP`` or ``RR``).
+
+    Per-query scores are the unit of analysis for paired significance tests.
+    """
+    name, _, k_str = metric.partition("@")
+    k = int(k_str) if k_str else 0
+    scores: dict[str, float] = {}
+    for q, rels in qrels.items():
+        relevant = {pid for pid, rel in rels.items() if rel >= relevance_threshold}
+        if not relevant:
+            continue
+        ranked = rankings_by_query.get(q, [])
+        if name == "nDCG":
+            scores[q] = ndcg_at_k(ranked, rels, k)
+        elif name == "P":
+            scores[q] = precision_at_k(ranked, relevant, k)
+        elif name == "R":
+            scores[q] = recall_at_k(ranked, relevant, k)
+        elif name in {"AP", "MAP"}:
+            scores[q] = average_precision(ranked, relevant)
+        elif name in {"RR", "MRR"}:
+            scores[q] = reciprocal_rank(ranked, relevant)
+        else:
+            raise ValueError(f"Unsupported per-query metric '{metric}'.")
+    return scores
+
+
+def paired_bootstrap_test(
+    scores_a: Sequence[float],
+    scores_b: Sequence[float],
+    n_resamples: int = 10_000,
+    seed: int = 42,
+    confidence: float = 0.95,
+) -> dict[str, float]:
+    """Paired bootstrap over queries for mean(B - A).
+
+    Returns the observed mean difference, a percentile confidence interval and a two-sided
+    p-value (share of resampled means on the opposite side of zero, doubled).
+    """
+    a = np.asarray(list(scores_a), dtype=float)
+    b = np.asarray(list(scores_b), dtype=float)
+    if a.shape != b.shape or a.size == 0:
+        raise ValueError("Paired bootstrap needs two non-empty score lists of equal length.")
+    diffs = b - a
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, diffs.size, size=(n_resamples, diffs.size))
+    means = diffs[idx].mean(axis=1)
+    observed = float(diffs.mean())
+    if observed >= 0:
+        p_one = float((means <= 0).mean())
+    else:
+        p_one = float((means >= 0).mean())
+    alpha = 1.0 - confidence
+    return {
+        "mean_diff": round(observed, 4),
+        "ci_low": round(float(np.quantile(means, alpha / 2)), 4),
+        "ci_high": round(float(np.quantile(means, 1 - alpha / 2)), 4),
+        "p_value": round(min(1.0, 2.0 * p_one), 4),
+    }
+
+
+def paired_t_test(scores_a: Sequence[float], scores_b: Sequence[float]) -> dict[str, float | None]:
+    """Paired Student t-test on per-query scores (``scipy.stats.ttest_rel``)."""
+    from scipy import stats
+
+    a = np.asarray(list(scores_a), dtype=float)
+    b = np.asarray(list(scores_b), dtype=float)
+    if a.shape != b.shape or a.size < 2:
+        raise ValueError("Paired t-test needs two score lists of equal length >= 2.")
+    if np.allclose(a, b):
+        return {"t_stat": 0.0, "p_value": 1.0}
+    res = stats.ttest_rel(b, a)
+    t_stat, p_val = float(res.statistic), float(res.pvalue)
+    return {
+        "t_stat": round(t_stat, 4) if np.isfinite(t_stat) else None,
+        "p_value": round(p_val, 4) if np.isfinite(p_val) else None,
+    }
+
+
+def compare_methods_significance(
+    per_query_by_method: Mapping[str, Mapping[str, float]],
+    alpha: float = 0.05,
+    n_resamples: int = 10_000,
+    seed: int = 42,
+) -> list[dict[str, Any]]:
+    """Pairwise (A vs. B) paired bootstrap + t-test over the queries every method scored."""
+    rows: list[dict[str, Any]] = []
+    for method_a, method_b in combinations(list(per_query_by_method), 2):
+        sa, sb = per_query_by_method[method_a], per_query_by_method[method_b]
+        queries = sorted(set(sa) & set(sb))
+        if len(queries) < 2:
+            continue
+        a = [sa[q] for q in queries]
+        b = [sb[q] for q in queries]
+        boot = paired_bootstrap_test(a, b, n_resamples=n_resamples, seed=seed)
+        ttest = paired_t_test(a, b)
+        rows.append(
+            {
+                "method_a": method_a,
+                "method_b": method_b,
+                "n_queries": len(queries),
+                "mean_a": round(float(np.mean(a)), 4),
+                "mean_b": round(float(np.mean(b)), 4),
+                "mean_diff_b_minus_a": boot["mean_diff"],
+                "bootstrap_ci_low": boot["ci_low"],
+                "bootstrap_ci_high": boot["ci_high"],
+                "bootstrap_p_value": boot["p_value"],
+                "t_stat": ttest["t_stat"],
+                "t_test_p_value": ttest["p_value"],
+                "significant": bool(
+                    boot["p_value"] < alpha
+                    and ttest["p_value"] is not None
+                    and ttest["p_value"] < alpha
+                ),
+            }
+        )
+    return rows
